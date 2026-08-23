@@ -55,7 +55,7 @@ export const DEFAULT_PRODUCT_CATALOG: { name: string; iconKey: string }[] = [
 
   // Lácteos y huevos
   { name: 'leche', iconKey: 'milk' },
-  { name: 'yogurt', iconKey: 'milk' },
+  { name: 'yogurt', iconKey: 'yogurt' },
   { name: 'queso', iconKey: 'cheese' },
   { name: 'mantequilla', iconKey: 'butter' },
   { name: 'crema', iconKey: 'cream' },
@@ -98,6 +98,7 @@ export const DEFAULT_PRODUCT_CATALOG: { name: string; iconKey: string }[] = [
   { name: 'detergente', iconKey: 'cleaning' },
   { name: 'cloro', iconKey: 'bleach' },
   { name: 'jabón', iconKey: 'soap' },
+  { name: 'jabón líquido', iconKey: 'liquidSoap' },
   { name: 'shampoo', iconKey: 'shampoo' },
   { name: 'champú', iconKey: 'shampoo' },
   { name: 'desodorante', iconKey: 'deodorant' },

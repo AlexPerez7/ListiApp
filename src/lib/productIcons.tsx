@@ -384,6 +384,13 @@ export const ICONS: Record<string, ReactElement> = {
       <rect x="8" y="12" width="8" height="3" fill="#6fa8c9" />
     </>
   ),
+  yogurt: (
+    <>
+      <path d="M9 5h6l.8 5.5v8c0 1-.8 1.8-1.8 1.8h-3.8C9.2 20.3 8.4 19.5 8.4 18.5v-8Z" fill="#fbfaf5" stroke="#e0ddd0" strokeWidth="0.6" />
+      <path d="M9 5h6v2.2H9Z" fill="#c99fd8" />
+      <path d="M8.4 12.5c1.2.6 6 .6 7.2 0" stroke="#e0ddd0" strokeWidth="0.6" fill="none" />
+    </>
+  ),
   cheese: (
     <>
       <path d="M4 17 12 6l8 11Z" fill="#f5c542" />
@@ -598,6 +605,12 @@ export const ICONS: Record<string, ReactElement> = {
   ),
   shampoo: (
     <path d="M9.5 5h5v2.5c1 .4 1.5 1.2 1.5 2.3V19c0 .8-.7 1.5-1.5 1.5h-5c-.8 0-1.5-.7-1.5-1.5V9.8c0-1.1.5-1.9 1.5-2.3Z" fill="#a875c9" />
+  ),
+  liquidSoap: (
+    <>
+      <path d="M9 8.5h5v2c1 .4 1.5 1.2 1.5 2.3v6.7c0 .8-.7 1.5-1.5 1.5H9c-.8 0-1.5-.7-1.5-1.5v-6.7c0-1.1.5-1.9 1.5-2.3Z" fill="#7fc9c0" />
+      <path d="M11.5 5.5v3M10.3 4.3h2.4v1.6h-2.4Z" fill="#5fa79e" />
+    </>
   ),
   deodorant: (
     <>
