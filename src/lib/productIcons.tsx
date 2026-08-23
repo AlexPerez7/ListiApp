@@ -127,7 +127,7 @@ export const PHOTOS: Record<string, string> = {
   beer: beerImg,
   coffee: coffeeImg,
   juice: juiceImg,
-  condiment: condimentImg,
+  ketchup: condimentImg,
   tea: teaImg,
   wine: wineImg,
   mate: mateImg,
@@ -441,10 +441,24 @@ export const ICONS: Record<string, ReactElement> = {
       <path d="M8 9.3 12 11.7l4-2.4M12 11.7V19" stroke="#e4d6a8" strokeWidth="0.7" fill="none" strokeLinecap="round" />
     </>
   ),
-  condiment: (
+  ketchup: (
     <path
       d="M10 4h4v2.5c1.5.5 2.5 2 2.5 3.7V19c0 .8-.7 1.5-1.5 1.5h-6c-.8 0-1.5-.7-1.5-1.5v-8.8c0-1.7 1-3.2 2.5-3.7Z"
       fill="#e0433f"
+    />
+  ),
+  mayonnaise: (
+    <path
+      d="M10 4h4v2.5c1.5.5 2.5 2 2.5 3.7V19c0 .8-.7 1.5-1.5 1.5h-6c-.8 0-1.5-.7-1.5-1.5v-8.8c0-1.7 1-3.2 2.5-3.7Z"
+      fill="#f7f2df"
+      stroke="#e0d9b8"
+      strokeWidth="0.6"
+    />
+  ),
+  mustard: (
+    <path
+      d="M10 4h4v2.5c1.5.5 2.5 2 2.5 3.7V19c0 .8-.7 1.5-1.5 1.5h-6c-.8 0-1.5-.7-1.5-1.5v-8.8c0-1.7 1-3.2 2.5-3.7Z"
+      fill="#f2c230"
     />
   ),
   oil: (

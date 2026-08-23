@@ -76,8 +76,9 @@ export const DEFAULT_PRODUCT_CATALOG: { name: string; iconKey: string }[] = [
   { name: 'harina', iconKey: 'flour' },
   { name: 'azúcar', iconKey: 'sugar' },
   { name: 'sal', iconKey: 'salt' },
-  { name: 'mayonesa', iconKey: 'condiment' },
-  { name: 'ketchup', iconKey: 'condiment' },
+  { name: 'mayonesa', iconKey: 'mayonnaise' },
+  { name: 'ketchup', iconKey: 'ketchup' },
+  { name: 'mostaza', iconKey: 'mustard' },
   { name: 'aceite', iconKey: 'oil' },
 
   // Bebidas
