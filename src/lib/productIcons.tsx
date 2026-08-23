@@ -255,6 +255,22 @@ export const ICONS: Record<string, ReactElement> = {
       <path d="M12 19V9" stroke="#4c7a2b" strokeWidth="0.8" />
     </>
   ),
+  broccoli: (
+    <>
+      <circle cx="9" cy="8.5" r="3.4" fill="#5a9a3c" />
+      <circle cx="14" cy="7.5" r="3" fill="#6fae4c" />
+      <circle cx="12" cy="10.5" r="3.2" fill="#4f8a34" />
+      <path d="M12 12v8" stroke="#c9c19a" strokeWidth="2" strokeLinecap="round" />
+    </>
+  ),
+  cauliflower: (
+    <>
+      <circle cx="9" cy="8.5" r="3.4" fill="#f2ecd8" stroke="#ddd4b8" strokeWidth="0.5" />
+      <circle cx="14" cy="7.5" r="3" fill="#f7f1de" stroke="#ddd4b8" strokeWidth="0.5" />
+      <circle cx="12" cy="10.5" r="3.2" fill="#ece4cc" stroke="#ddd4b8" strokeWidth="0.5" />
+      <path d="M12 12v8" stroke="#8fae5c" strokeWidth="2" strokeLinecap="round" />
+    </>
+  ),
   cucumber: (
     <>
       <path
