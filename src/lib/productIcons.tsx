@@ -73,6 +73,8 @@ import broccoliImg from '../assets/products/broccoli.webp'
 import cauliflowerImg from '../assets/products/cauliflower.webp'
 import mayonnaiseImg from '../assets/products/mayonnaise.webp'
 import mustardImg from '../assets/products/mustard.webp'
+import liquidSoapImg from '../assets/products/liquidSoap.webp'
+import yogurtImg from '../assets/products/yogurt.webp'
 
 export const PHOTOS: Record<string, string> = {
   apple: appleImg,
@@ -142,6 +144,8 @@ export const PHOTOS: Record<string, string> = {
   cauliflower: cauliflowerImg,
   mayonnaise: mayonnaiseImg,
   mustard: mustardImg,
+  liquidSoap: liquidSoapImg,
+  yogurt: yogurtImg,
 }
 
 export const ICONS: Record<string, ReactElement> = {
