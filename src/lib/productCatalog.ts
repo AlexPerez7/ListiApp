@@ -22,7 +22,6 @@ export const DEFAULT_PRODUCT_CATALOG: { name: string; iconKey: string }[] = [
   { name: 'frutilla', iconKey: 'strawberry' },
   { name: 'piña', iconKey: 'pineapple' },
   { name: 'palta', iconKey: 'avocado' },
-  { name: 'aguacate', iconKey: 'avocado' },
 
   // Verduras
   { name: 'tomate', iconKey: 'tomato' },
@@ -83,7 +82,7 @@ export const DEFAULT_PRODUCT_CATALOG: { name: string; iconKey: string }[] = [
   // Bebidas
   { name: 'café', iconKey: 'coffee' },
   { name: 'té', iconKey: 'tea' },
-  { name: 'yerba', iconKey: 'mate' },
+  { name: 'yerba mate', iconKey: 'mate' },
   { name: 'agua', iconKey: 'water' },
   { name: 'bebida', iconKey: 'soda' },
   { name: 'jugo', iconKey: 'juice' },
