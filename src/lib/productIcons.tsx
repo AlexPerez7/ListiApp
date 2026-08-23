@@ -69,6 +69,10 @@ import mateImg from '../assets/products/mate.webp'
 import tunaImg from '../assets/products/tuna.webp'
 import bleachImg from '../assets/products/bleach.webp'
 import saltImg from '../assets/products/salt.webp'
+import broccoliImg from '../assets/products/broccoli.webp'
+import cauliflowerImg from '../assets/products/cauliflower.webp'
+import mayonnaiseImg from '../assets/products/mayonnaise.webp'
+import mustardImg from '../assets/products/mustard.webp'
 
 export const PHOTOS: Record<string, string> = {
   apple: appleImg,
@@ -134,6 +138,10 @@ export const PHOTOS: Record<string, string> = {
   tuna: tunaImg,
   bleach: bleachImg,
   salt: saltImg,
+  broccoli: broccoliImg,
+  cauliflower: cauliflowerImg,
+  mayonnaise: mayonnaiseImg,
+  mustard: mustardImg,
 }
 
 export const ICONS: Record<string, ReactElement> = {
