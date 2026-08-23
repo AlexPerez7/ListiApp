@@ -37,7 +37,6 @@ export const DEFAULT_PRODUCT_CATALOG: { name: string; iconKey: string }[] = [
   { name: 'choclo', iconKey: 'corn' },
   { name: 'ajo', iconKey: 'garlic' },
   { name: 'apio', iconKey: 'celery' },
-  { name: 'pimiento', iconKey: 'pepper' },
   { name: 'pimenton', iconKey: 'pepper' },
   { name: 'ají', iconKey: 'cayenne' },
 
@@ -60,7 +59,7 @@ export const DEFAULT_PRODUCT_CATALOG: { name: string; iconKey: string }[] = [
   { name: 'yogurt', iconKey: 'milk' },
   { name: 'queso', iconKey: 'cheese' },
   { name: 'mantequilla', iconKey: 'butter' },
-  { name: 'crema', iconKey: 'butter' },
+  { name: 'crema', iconKey: 'cream' },
   { name: 'huevo', iconKey: 'egg' },
 
   // Panadería
@@ -84,7 +83,6 @@ export const DEFAULT_PRODUCT_CATALOG: { name: string; iconKey: string }[] = [
   // Bebidas
   { name: 'café', iconKey: 'coffee' },
   { name: 'té', iconKey: 'tea' },
-  { name: 'mate', iconKey: 'mate' },
   { name: 'yerba', iconKey: 'mate' },
   { name: 'agua', iconKey: 'water' },
   { name: 'bebida', iconKey: 'soda' },
@@ -104,7 +102,6 @@ export const DEFAULT_PRODUCT_CATALOG: { name: string; iconKey: string }[] = [
   { name: 'shampoo', iconKey: 'shampoo' },
   { name: 'champú', iconKey: 'shampoo' },
   { name: 'desodorante', iconKey: 'deodorant' },
-  { name: 'papel', iconKey: 'paper' },
   { name: 'papel higiénico', iconKey: 'paper' },
   { name: 'pañales', iconKey: 'diaper' },
 ]

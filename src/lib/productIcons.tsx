@@ -397,6 +397,12 @@ export const ICONS: Record<string, ReactElement> = {
       <path d="M8.5 7 4 5v14l4.5-2Z" fill="#fdf6e0" stroke="#e6dcc0" strokeWidth="0.6" />
     </>
   ),
+  cream: (
+    <>
+      <path d="M6 10c0-1.7 1.3-3 3-3h6c1.7 0 3 1.3 3 3v6.5c0 2-1.6 3.5-3.5 3.5h-5c-1.9 0-3.5-1.6-3.5-3.5Z" fill="#fdf6e0" stroke="#e6dcc0" strokeWidth="0.6" />
+      <path d="M8 10.3c1.5.9 6.5.9 8 0" fill="none" stroke="#e6dcc0" strokeWidth="0.7" strokeLinecap="round" />
+    </>
+  ),
   bread: (
     <path
       d="M4.5 15c0-4.5 3.4-7.5 7.5-7.5s7.5 3 7.5 7.5c0 1.7-1.3 2.5-3 2.5H7.5c-1.7 0-3-.8-3-2.5Z"
