@@ -76,7 +76,34 @@ import mustardImg from '../assets/products/mustard.webp'
 import liquidSoapImg from '../assets/products/liquidSoap.webp'
 import yogurtImg from '../assets/products/yogurt.webp'
 
+import broccoliImg from '../assets/products/broccoli.webp'
+import cauliflowerImg from '../assets/products/cauliflower.webp'
+import creamImg from '../assets/products/cream.webp'
+import liquidSoapImg from '../assets/products/liquidSoap.webp'
+import mayonnaiseImg from '../assets/products/mayonnaise.webp'
+import mustardImg from '../assets/products/mustard.webp'
+import yogurtImg from '../assets/products/yogurt.webp'
+
+import frozenFruitImg from '../assets/products/frozenFruit.webp'
+import peanutButterImg from '../assets/products/peanutButter.webp'
+import mixedNutsImg from '../assets/products/mixedNuts.webp'
+import chiaImg from '../assets/products/chia.webp'
+import oatsImg from '../assets/products/oats.webp'
+
 export const PHOTOS: Record<string, string> = {
+  oats: oatsImg,
+  frozenFruit: frozenFruitImg,
+  peanutButter: peanutButterImg,
+  mixedNuts: mixedNutsImg,
+  chia: chiaImg,
+  broccoli: broccoliImg,
+  cauliflower: cauliflowerImg,
+  cream: creamImg,
+  liquidSoap: liquidSoapImg,
+  mayonnaise: mayonnaiseImg,
+  mustard: mustardImg,
+  yogurt: yogurtImg,
+  ketchup: condimentImg,
   apple: appleImg,
   nuggets: nuggetsImg,
   cucumber: cucumberImg,

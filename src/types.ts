@@ -2,6 +2,9 @@ export interface Item {
   id: string
   name: string
   quantity?: string
+  quantityValue?: number
+  quantityUnit?: QuantityUnit
+  unitPrice?: number
   price?: number
   categoryId?: string
   imageUrl?: string
@@ -17,7 +20,28 @@ export interface ShoppingList {
   items: Item[]
   createdAt: number
   isTemplate: boolean
+  budget?: number
+  budgetCurrency?: string
+  currency?: string
 }
+
+export type PurchaseItem = Pick<Item, 'id' | 'name' | 'quantity' | 'quantityValue' | 'quantityUnit' | 'unitPrice' | 'price' | 'iconKey' | 'done' | 'position'> & { categoryName?: string }
+
+export interface Purchase {
+  id: string
+  name: string
+  completedAt: number
+  currency: string
+  total: number
+  purchasedCount: number
+  unpricedCount: number
+  budget?: number
+  budgetCurrency?: string
+  items: PurchaseItem[]
+  pending?: boolean
+}
+
+export type QuantityUnit = 'unit' | 'kg' | 'g' | 'l' | 'ml'
 
 export interface Category {
   id: string
