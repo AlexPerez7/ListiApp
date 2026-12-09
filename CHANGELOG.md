@@ -2,6 +2,14 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## Sin publicar
+
+- Sin migraciones de Supabase.
+- Los importes ambiguos como «1.490» en monedas con decimales (USD, EUR…) muestran junto al campo cómo se guardarán y la alternativa («1,49»). Un precio con «-» o letras ya se rechaza en el propio parser, en vez de descartar esos caracteres.
+- Al arrastrar ítems y categorías, los lectores de pantalla anuncian en español el elemento y su posición, con instrucciones también en español.
+- Todos los tamaños de letra pasaron de píxeles a `rem`: el texto sigue la preferencia de tamaño del navegador. Con el tamaño predeterminado no cambia nada.
+- Nuevo en el menú de una lista: «Mantener la pantalla encendida» (Wake Lock) durante la compra, donde el navegador lo permita. Se suelta al salir de la lista y se vuelve a pedir al regresar a la app.
+
 ## 1.7.0 — Robustez de la sincronización
 
 Las dos migraciones de esta versión ya están aplicadas en producción (2026-12-08).

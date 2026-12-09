@@ -183,19 +183,19 @@ ul {
 }
 
 .page-title {
-  font-size: 27px;
+  font-size: 1.6875rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--color-text);
 }
 
 .page-subtitle {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--color-text-secondary);
 }
 
 .section-label {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -213,7 +213,7 @@ ul {
   border-radius: var(--radius-md);
   border: 1.5px solid var(--color-border);
   background: var(--color-surface);
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--color-text);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -261,7 +261,7 @@ ul {
 }
 
 .field-label {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-text-secondary);
   padding: 0 2px;
@@ -276,7 +276,7 @@ ul {
   padding: 0 18px;
   border-radius: var(--radius-md);
   border: none;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   background: var(--color-surface-2);
   color: var(--color-text);
@@ -365,7 +365,7 @@ ul {
   border: 1.5px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
   transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -424,7 +424,7 @@ ul {
   border-radius: var(--radius-pill);
   background: var(--color-accent);
   color: #ffffff;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   box-shadow: var(--shadow-fab);
   pointer-events: auto;
@@ -452,7 +452,7 @@ ul {
   gap: 6px;
   padding: 40px 24px;
   color: var(--color-text-secondary);
-  font-size: 15px;
+  font-size: 0.9375rem;
   animation: fadeIn 0.25s ease;
 }
 
@@ -465,12 +465,12 @@ ul {
   border-radius: 50%;
   background: var(--color-primary-soft);
   color: var(--color-primary);
-  font-size: 38px;
+  font-size: 2.375rem;
   margin-bottom: 10px;
 }
 
 .empty-title {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
   color: var(--color-text);
 }

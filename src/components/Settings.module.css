@@ -18,7 +18,7 @@
   border-radius: 50%;
   background: linear-gradient(135deg, var(--color-brand), var(--color-primary));
   color: #ffffff;
-  font-size: 21px;
+  font-size: 1.3125rem;
   font-weight: 800;
 }
 
@@ -30,7 +30,7 @@
 }
 
 .accountEmail {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -41,7 +41,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   color: var(--color-text-secondary);
 }
 
@@ -80,7 +80,7 @@
   padding: 8px 14px 8px 16px;
   border: none;
   background: none;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--color-text);
   text-align: left;
@@ -113,7 +113,7 @@ button.row:active:not(:disabled) {
 }
 
 .rowLabel small {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 400;
   color: var(--color-text-secondary);
 }
@@ -141,7 +141,7 @@ button.row:active:not(:disabled) {
   border: none;
   border-radius: 8px;
   background: none;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-text-secondary);
 }
@@ -159,14 +159,14 @@ button.row:active:not(:disabled) {
   border: none;
   border-radius: var(--radius-sm);
   background: var(--color-surface-2);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
 .version {
   margin-top: 4px;
   text-align: center;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--color-text-faint);
 }
 
@@ -178,7 +178,7 @@ button.row:active:not(:disabled) {
   border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: #ffffff;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 

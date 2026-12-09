@@ -56,7 +56,7 @@
 
 .tileName {
   max-width: 100%;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   font-weight: 600;
   color: var(--color-text);
   text-transform: capitalize;
@@ -85,7 +85,7 @@
 
 .error {
   margin-top: -6px;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   font-weight: 600;
   color: var(--color-danger);
 }

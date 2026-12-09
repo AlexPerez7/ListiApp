@@ -26,6 +26,8 @@ export function formatPrice(value: number, currency: string): string {
  * sin decimales (ej: CLP) puntos y comas son siempre separadores de miles.
  */
 export function parsePrice(text: string, currency: string): number | undefined {
+  // Un signo «-» o letras no se descartan en silencio: el texto no es un precio válido.
+  if (/[^\d.,\s$€]/.test(text)) return undefined
   const cleaned = text.replace(/[^\d.,]/g, '')
   if (!cleaned) return undefined
 
@@ -48,6 +50,19 @@ export function parsePrice(text: string, currency: string): number | undefined {
   const value = Number(normalized)
   if (!Number.isFinite(value) || value < 0 || value >= 100_000_000) return undefined
   return Math.round(value * 100) / 100
+}
+
+/**
+ * «1.490» o «12,500» en una moneda con decimales se leen como miles, pero
+ * también podrían ser 1,49 o 12,5. Devuelve ambas lecturas cuando hay duda.
+ */
+export function ambiguousPrice(text: string, currency: string): { interpreted: number; alternative: number } | undefined {
+  const interpreted = parsePrice(text, currency)
+  if (interpreted === undefined || currencyDecimals(currency) === 0) return undefined
+  const match = text.trim().match(/^[$€\s]*(\d{1,3})[.,](\d{3})\s*$/)
+  if (!match) return undefined
+  const alternative = Math.round(Number(`${match[1]}.${match[2]}`) * 100) / 100
+  return alternative === interpreted ? undefined : { interpreted, alternative }
 }
 
 /** Texto para precargar el campo de precio al editar. */

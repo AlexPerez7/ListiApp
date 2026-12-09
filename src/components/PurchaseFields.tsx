@@ -1,4 +1,5 @@
 import { currencyDecimals, formatPrice } from '../lib/format'
+import { PriceHint } from './PriceHint'
 import { QUANTITY_UNITS, readPurchaseDraft, type PurchaseDraft } from '../lib/pricing'
 import { usePrefs } from '../lib/prefs'
 import styles from './ItemSheet.module.css'
@@ -51,6 +52,7 @@ export function PurchaseFields({ draft, onChange, currency: selectedCurrency }: 
             onChange={(event) => onChange({ ...draft, price: event.target.value })} />
         </label>
       </div>
+      <PriceHint text={draft.price} currency={currency} />
       {subtotal !== undefined && <p className={styles.notice} role="status">Subtotal: {formatPrice(subtotal, currency)}</p>}
       {draft.mode === 'total' && <small>Este precio ya incluye toda la cantidad; no se multiplica.</small>}
     </>

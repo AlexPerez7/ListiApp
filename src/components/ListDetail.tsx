@@ -19,10 +19,12 @@ import { CSS } from '@dnd-kit/utilities'
 import type { Category, Item, ShoppingList } from '../types'
 import type { NewItemInput } from '../hooks/useShoppingLists'
 import { UNCATEGORIZED_LABEL } from '../lib/categories'
+import { createDragAnnouncements, dragInstructions } from '../lib/dragAnnouncements'
 import type { CatalogIcon } from '../lib/productCatalog'
 import type { ItemMemory } from '../lib/itemSuggestions'
 import { formatPrice, pluralize } from '../lib/format'
 import { usePrefs } from '../lib/prefs'
+import { useWakeLock, wakeLockSupported } from '../hooks/useWakeLock'
 import { showToast } from '../lib/toast'
 import { confirmDialog } from '../lib/confirm'
 import { useSwipeToDelete } from '../hooks/useSwipeToDelete'
@@ -148,6 +150,8 @@ export function ListDetail({
   const [adding, setAdding] = useState(false)
   const [editingItemId, setEditingItemId] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [keepAwake, setKeepAwake] = useState(false)
+  const screenAwake = useWakeLock(keepAwake)
   const [renaming, setRenaming] = useState(false)
   const [editingBudget, setEditingBudget] = useState(false)
   const [doneCollapsed, setDoneCollapsed] = useState(false)
@@ -177,6 +181,15 @@ export function ListDetail({
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
+
+  const dragAnnouncements = useMemo(() => {
+    const subjects = new Map<string, { name: string; ids: string[] }>()
+    for (const group of pendingGroups) {
+      const ids = group.items.map((item) => item.id)
+      for (const item of group.items) subjects.set(item.id, { name: item.name, ids })
+    }
+    return createDragAnnouncements((id) => subjects.get(id))
+  }, [pendingGroups])
 
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
@@ -226,6 +239,9 @@ export function ListDetail({
     { label: 'Renombrar', icon: 'edit' as const, onSelect: () => setRenaming(true) },
     { label: list.budget === undefined ? 'Definir presupuesto' : 'Editar presupuesto', icon: 'coins' as const, onSelect: () => withCurrency(() => setEditingBudget(true)) },
     { label: 'Compartir', icon: 'share' as const, onSelect: () => void handleShare() },
+    ...(wakeLockSupported && !list.isTemplate
+      ? [{ label: keepAwake ? 'Dejar que la pantalla se apague' : 'Mantener la pantalla encendida', icon: 'sun' as const, onSelect: () => setKeepAwake((prev) => !prev) }]
+      : []),
     ...(doneCount > 0
       ? [
           { label: 'Desmarcar todo', icon: 'undo' as const, onSelect: onUncheckAll },
@@ -258,6 +274,12 @@ export function ListDetail({
         </button>
       </header>
 
+      {keepAwake && (
+        <p role="status">
+          {screenAwake ? 'La pantalla seguirá encendida mientras compras.' : 'Activando la pantalla encendida…'}{' '}
+          <button type="button" className="chip" onClick={() => setKeepAwake(false)}>Desactivar</button>
+        </p>
+      )}
       {!list.currency && <p role="status">Moneda por confirmar. <button type="button" className="chip" onClick={() => withCurrency(() => {})}>Confirmar moneda</button></p>}
       {list.isTemplate && (
         <div className={styles.templateBanner}>
@@ -359,7 +381,8 @@ export function ListDetail({
           <p>Ningún ítem coincide con «{query}».</p>
         </div>
       ) : (
-        <DndContext sensors={sensors} modifiers={[lockToVerticalAxis]} onDragEnd={handleDragEnd}>
+        <DndContext sensors={sensors} modifiers={[lockToVerticalAxis]} onDragEnd={handleDragEnd}
+          accessibility={{ announcements: dragAnnouncements, screenReaderInstructions: dragInstructions }}>
           <div className={styles.groups}>
             {allDone && !query.trim() && (
               <div className={styles.celebration}>

@@ -43,13 +43,13 @@
 .rowIcon {
   width: 44px;
   height: 44px;
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 
 .iconPreview {
   width: 50px;
   height: 50px;
-  font-size: 26px;
+  font-size: 1.625rem;
 }
 
 .rowText {
@@ -60,7 +60,7 @@
 }
 
 .rowName {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--color-text);
   overflow: hidden;
@@ -69,7 +69,7 @@
 }
 
 .rowMeta {
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   color: var(--color-text-secondary);
 }
 

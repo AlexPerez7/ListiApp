@@ -20,6 +20,7 @@ import type { Category, ShoppingList } from '../types'
 import { ICON_OPTIONS } from '../lib/categories'
 import { confirmDialog } from '../lib/confirm'
 import { pluralize } from '../lib/format'
+import { createDragAnnouncements, dragInstructions } from '../lib/dragAnnouncements'
 import { BottomSheet } from './BottomSheet'
 import { Icon } from './Icon'
 import { EmojiGrid } from './Pickers'
@@ -58,6 +59,12 @@ export function Categories({ categories, lists, loading, onCreate, onUpdate, onD
   }, [lists])
 
   const editing = sheet && sheet !== 'new' ? categories.find((category) => category.id === sheet) : undefined
+
+  const dragAnnouncements = useMemo(() => {
+    const ids = categories.map((category) => category.id)
+    const names = new Map(categories.map((category) => [category.id, category.name]))
+    return createDragAnnouncements((id) => names.has(id) ? { name: names.get(id)!, ids } : undefined)
+  }, [categories])
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
@@ -101,7 +108,8 @@ export function Categories({ categories, lists, loading, onCreate, onUpdate, onD
           </button>
         </div>
       ) : (
-        <DndContext sensors={sensors} modifiers={[lockToVerticalAxis]} onDragEnd={handleDragEnd}>
+        <DndContext sensors={sensors} modifiers={[lockToVerticalAxis]} onDragEnd={handleDragEnd}
+          accessibility={{ announcements: dragAnnouncements, screenReaderInstructions: dragInstructions }}>
           <SortableContext items={categories.map((c) => c.id)} strategy={verticalListSortingStrategy}>
             <ul className={styles.list}>
               {categories.map((category) => (
