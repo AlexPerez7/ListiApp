@@ -2,7 +2,9 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
-## Sin publicar
+## 1.7.0 — Robustez de la sincronización
+
+Las dos migraciones de esta versión ya están aplicadas en producción (2026-12-08).
 
 - Migración `supabase/migrations/20261208120000_server_limits_and_rls_initplan.sql`: límites de longitud en el servidor para nombres, cantidades, URL de fotos e íconos (restricciones `not valid`, que no afectan a las filas existentes) y políticas RLS con `(select auth.uid())`. No cambia la interfaz ni exige subir la versión de la app. Aplícala en Supabase **antes** del próximo despliegue; es idempotente. Las pruebas la ejecutan dos veces en PGlite.
 - Migración `supabase/migrations/20261208130000_reorder_rpcs.sql`: funciones `reorder_items` y `reorder_categories`. **Debe aplicarse antes de publicar el frontend**: el reordenado por arrastre ahora las llama en vez de enviar un cambio por fila. Es idempotente y respeta RLS (security invoker).

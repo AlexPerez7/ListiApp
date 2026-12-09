@@ -8,7 +8,7 @@
 
 - Rama: `main`, sincronizada con `origin/main`. Árbol limpio.
 - HEAD observado al escribir: `da8ea81`, más el commit que añade este archivo.
-- Versión de la app: 1.6.2 (`package.json`).
+- Versión de la app: 1.7.0 (`package.json`).
 
 ## Entregable activo
 
