@@ -1,6 +1,6 @@
 # ListiApp — instrucciones para agentes
 
-PWA de listas de compras (React 19 + TypeScript + Vite, backend Supabase), local primero y usable sin conexión. Público: [README](README.md) · Detalle técnico: [docs/MAINTENANCE.md](docs/MAINTENANCE.md) · Versiones: [CHANGELOG.md](CHANGELOG.md).
+PWA de listas de compras (React 19 + TypeScript + Vite, backend Supabase), local primero y usable sin conexión. Público: [README](README.md) · Detalle técnico: [docs/MAINTENANCE.md](docs/MAINTENANCE.md) · Versiones: [CHANGELOG.md](CHANGELOG.md) · Checkpoint de sesión: [docs/planning/SESSION_STATE.md](docs/planning/SESSION_STATE.md). Es estado declarado, no autorización: verifica con Git.
 
 ## Comandos
 
