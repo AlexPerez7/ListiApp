@@ -2,7 +2,7 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
-## Sin publicar
+## 1.8.0 — Accesibilidad y compra
 
 - Sin migraciones de Supabase.
 - Los importes ambiguos como «1.490» en monedas con decimales (USD, EUR…) muestran junto al campo cómo se guardarán y la alternativa («1,49»). Un precio con «-» o letras ya se rechaza en el propio parser, en vez de descartar esos caracteres.
