@@ -1,0 +1,52 @@
+# Historial de versiones
+
+Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
+
+## 1.6 — Historial de compras
+
+- «Finalizar compra» guarda una copia inmutable de productos, cantidades, precios, presupuesto, fecha y moneda. La lista deja de aparecer entre las activas; las plantillas se deben usar para crear una lista antes de finalizar.
+- El total incluye solo productos marcados como comprados. Se conservan también los no comprados, identificados aparte. Si falta algún precio, se exige confirmar el total incompleto.
+- «Repetir compra» crea una lista con los productos comprados y sus cantidades. Limpia los precios y el presupuesto para que puedas actualizarlos.
+- Las listas nuevas toman la moneda de Ajustes al crearse. Las anteriores requieren confirmación explícita, sin conversiones de importes. Cambiar Ajustes no modifica listas ni compras existentes.
+- El cierre se envía mediante `finish_purchase`: copia y archivo se guardan en una sola transacción, con ID idempotente y comprobación de cambios concurrentes. Sin conexión queda pendiente en el dispositivo. Si hubo un rechazo anterior, el cierre pasa a revisión y la lista activa se vuelve a cargar; revisa los cambios antes de reintentarlo.
+- El historial conserva nombres e iconos del catálogo, sin enlazar fotos subidas que podrían eliminarse después. La vista de detalle muestra los datos de los productos.
+- El respaldo JSON versión 4 incluye el historial y la moneda por lista. Continúa aceptando formatos 1, 2 y 3. Importar crea registros nuevos y recalcula los totales de cada compra.
+
+Antes de publicar esta versión, ejecuta `supabase/migrations/20261116170000_purchase_history.sql` en Supabase. La migración agrega las columnas de moneda/archivo, la tabla con RLS y el RPC de cierre. Los registros anteriores no reciben moneda automáticamente. Las pruebas locales ejecutan la migración dos veces en PostgreSQL y comprueban permisos, conflictos, totales, inmutabilidad y reintentos.
+
+## 1.5.0
+
+- Los cambios rechazados quedan guardados por cuenta en el mismo dispositivo. Se revisan desde el aviso superior o Ajustes → Revisar cambios. Pueden reintentarse individualmente o todos juntos, en su orden original; los rechazos no vuelven a enviarse sin una acción explícita.
+- Reintentar vuelve a enviar los valores originales y puede reemplazar ediciones posteriores del mismo dato: la app lo explica antes de confirmar. Descartar elimina únicamente la copia del cambio rechazado, sin borrar datos del servidor.
+- Una edición por ID que ya no encuentra su registro se conserva como conflicto, en vez de anunciar un guardado exitoso. Las operaciones idempotentes en grupo y los borrados de registros ya ausentes siguen siendo válidos.
+- Cerrar sesión con cambios sin guardar conserva su copia local y los recupera al entrar en la misma cuenta desde ese navegador. No aparecen en otras cuentas ni se transfieren a otro dispositivo. Si localStorage falla, se bloquea la salida y se pide mantener la app abierta hasta sincronizar. Borrar los datos del navegador elimina esas copias locales.
+- La limpieza de fotos comprueba también las referencias del propio registro, del catálogo y de las fotos recordadas. Un cambio fallido no habilita el borrado de un archivo que el servidor todavía utiliza.
+- No requiere migraciones de Supabase. Acepta las colas locales anteriores sin identificadores.
+- Si hay rechazos por revisar, no degradar a versiones anteriores a 1.5.0: esas versiones podían descartar rechazos. Ante una regresión, conservar intacta la cola local y publicar una corrección; resolver los rechazos antes de considerar una reversión a un cliente antiguo.
+
+## 1.4.0
+
+- Acceso, recuperación, espacio de trabajo y pestañas se cargan bajo demanda mediante React Suspense. Las dependencias de arrastrar y ordenar ya no se ejecutan como parte del archivo principal de entrada.
+- Todas las pantallas JS/CSS siguen incluidas en la caché de la PWA. El build comprueba que no falte ninguna antes de publicar. La descarga total de instalación puede ser similar: la mejora principal es reducir el código que se carga y ejecuta al abrir la app.
+- El archivo principal pasó de aproximadamente 587 KB a 416 KB sin comprimir. No se requiere migración de Supabase.
+- Las búsquedas de listas ignoran acentos, mayúsculas, espacios repetidos y orden de palabras. Productos, ítems y sugerencias también reconocen sinónimos conocidos y palabras interiores (por ejemplo, `mani` encuentra `Pasta de maní`).
+- Las sugerencias conservan los acentos originales y evitan repetir sinónimos o recomendar un producto equivalente que ya esté pendiente.
+
+## 1.3.0
+
+Antes de publicar el frontend, aplicar `supabase/migrations/20261116160000_quantities_and_budgets.sql` con el CLI o en SQL Editor del proyecto. Agrega campos opcionales y un trigger que mantiene `price` como subtotal para compatibilidad con clientes antiguos. Es repetible y no recalcula los precios existentes.
+
+- Al agregar un ítem se propone cantidad 1 y precio por unidad; el precio es opcional. También puede elegirse precio total. Por ejemplo, `0,5 kg × $3.990/kg = $1.995`.
+- Al editar un ítem antiguo, la cantidad de texto y el precio total se conservan. Convertirlo a cantidad numérica o precio por unidad es una elección explícita.
+- Definir o editar el presupuesto desde el menú de la lista o la tarjeta Presupuesto. Dejarlo vacío lo elimina; cero es un presupuesto válido. La moneda se guarda con el presupuesto. Si difiere de la moneda de Ajustes, no se comparan importes.
+- El presupuesto y los campos nuevos se sincronizan con la misma cola offline que los ítems. Duplicar listas, usar plantillas y respaldar/restaurar conservan los valores.
+- Los respaldos creados por 1.3 usaban formato 3. Desde 1.6 se exporta formato 4; se siguen aceptando las versiones anteriores.
+- Las pruebas incluyen la migración sobre PostgreSQL embebido (PGlite), sin escribir datos de prueba en Supabase.
+
+Para volver al frontend anterior basta revertir el commit y desplegar. Mantener las columnas nuevas: eliminarlas borraría los valores guardados y no es necesario para revertir el frontend.
+
+## 1.2.0
+
+Incluye protección de claves administrativas, reintentos persistentes de sincronización, respaldo portable de datos y fotos, lecturas completas por páginas, actualización del catálogo base desde la app y mejoras de accesibilidad. No requiere migraciones de base de datos.
+
+Si falla el acceso a la cuenta, la lectura de listas o la sincronización tras publicar esta versión, revertir el commit de la versión y volver a desplegar mediante el workflow habitual. No borrar la cola local de los dispositivos: los cambios pendientes deben conservarse. Un respaldo de formato 2 debe restaurarse con la versión 1.2.0 o posterior para recuperar sus datos adicionales y fotos.
