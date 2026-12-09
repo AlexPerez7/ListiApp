@@ -2,6 +2,10 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## Sin publicar
+
+- Migración `supabase/migrations/20261208120000_server_limits_and_rls_initplan.sql`: límites de longitud en el servidor para nombres, cantidades, URL de fotos e íconos (restricciones `not valid`, que no afectan a las filas existentes) y políticas RLS con `(select auth.uid())`. No cambia la interfaz ni exige subir la versión de la app. Aplícala en Supabase **antes** del próximo despliegue; es idempotente. Las pruebas la ejecutan dos veces en PGlite.
+
 ## 1.6 — Historial de compras
 
 - «Finalizar compra» guarda una copia inmutable de productos, cantidades, precios, presupuesto, fecha y moneda. La lista deja de aparecer entre las activas; las plantillas se deben usar para crear una lista antes de finalizar.
