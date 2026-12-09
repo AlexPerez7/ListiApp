@@ -14,7 +14,7 @@ export type OutboxOp =
   | { kind: 'upsert'; table: string; values: Row | Row[]; onConflict?: string; ignoreDuplicates?: boolean }
   | { kind: 'update'; table: string; values: Row; match: Match }
   | { kind: 'delete'; table: string; match: Match }
-  | { kind: 'rpc'; fn: 'finish_purchase'; args: Row }
+  | { kind: 'rpc'; fn: 'finish_purchase' | 'reorder_items' | 'reorder_categories'; args: Row }
 
 interface QueuedOp {
   id: string
@@ -39,6 +39,10 @@ let retryDelay = RETRY_MIN_MS
 let retryTimer: number | undefined
 let storageIssue: string | null = null
 let syncIssue: string | null = null
+let sessionExpired = false
+let inFlightId: string | null = null
+
+const SESSION_EXPIRED_MESSAGE = 'Tu sesión caducó. Tus cambios siguen guardados en este dispositivo: vuelve a entrar para sincronizarlos.'
 
 const listeners = new Set<() => void>()
 const errorListeners = new Set<(label: string, message: string) => void>()
@@ -86,6 +90,8 @@ export function setOutboxUser(nextUserId: string | null) {
   retryDelay = RETRY_MIN_MS
   storageIssue = null
   syncIssue = null
+  sessionExpired = false
+  inFlightId = null
   userId = nextUserId
   queue = []
   if (userId) {
@@ -112,8 +118,46 @@ export function clearOutbox(id: string) {
   notify()
 }
 
+const sameRow = (a: Match, b: Match) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort())
+const onlyId = (match: Match) => Object.keys(match).length === 1 && typeof match.id === 'string'
+const singleRow = (values: Row | Row[]): values is Row => !Array.isArray(values)
+
+/**
+ * Fusiona el cambio nuevo con el último de la cola cuando es seguro: solo con el
+ * último (así no se altera el orden respecto de otras filas, p. ej. claves
+ * foráneas) y solo si todavía no se envió, no está en vuelo, no fue rechazado
+ * ni se está reintentando. Devuelve true si el cambio ya quedó absorbido.
+ */
+function mergeIntoTail(label: string, op: OutboxOp): boolean {
+  const tail = queue[queue.length - 1]
+  if (!tail || tail.failure || tail.retryingFailure || tail.id === inFlightId) return false
+  const previous = tail.op
+  if (op.kind === 'update' && previous.kind === 'update' && previous.table === op.table && sameRow(previous.match, op.match)) {
+    tail.op = { ...previous, values: { ...previous.values, ...op.values } }
+    return true
+  }
+  if (op.kind === 'update' && previous.kind === 'upsert' && previous.table === op.table && !previous.ignoreDuplicates
+    && (previous.onConflict ?? 'id') === 'id' && onlyId(op.match) && singleRow(previous.values) && previous.values.id === op.match.id) {
+    tail.op = { ...previous, values: { ...previous.values, ...op.values } }
+    return true
+  }
+  // El borrado deja el mismo resultado final con o sin el alta anterior.
+  if (op.kind === 'delete' && previous.kind === 'upsert' && previous.table === op.table && !previous.ignoreDuplicates
+    && (previous.onConflict ?? 'id') === 'id' && onlyId(op.match) && singleRow(previous.values) && previous.values.id === op.match.id) {
+    tail.op = op
+    tail.label = label
+    return true
+  }
+  if (op.kind === 'rpc' && previous.kind === 'rpc' && op.fn === previous.fn && op.fn !== 'finish_purchase'
+    && op.args.p_list_id === previous.args.p_list_id) {
+    tail.op = op
+    return true
+  }
+  return false
+}
+
 export function enqueue(label: string, op: OutboxOp) {
-  queue.push({ id: crypto.randomUUID(), label, op, attempts: 0 })
+  if (!mergeIntoTail(label, op)) queue.push({ id: crypto.randomUUID(), label, op, attempts: 0 })
   version++
   persist()
   notify()
@@ -138,7 +182,7 @@ export function getFailedChanges(): FailedChange[] {
 }
 
 export function isFinishQueued(listId: string): boolean {
-  return queue.some((entry) => entry.op.kind === 'rpc' && entry.op.args.p_list_id === listId)
+  return queue.some((entry) => entry.op.kind === 'rpc' && entry.op.fn === 'finish_purchase' && entry.op.args.p_list_id === listId)
 }
 
 /** No envía cambios hasta que la persona pide reintentarlos. */
@@ -168,7 +212,21 @@ export function getSyncIssue(): string | null {
   return storageIssue ?? syncIssue
 }
 
+/** La sesión ya no se puede renovar: hay que volver a iniciar sesión. */
+export function getSessionExpired(): boolean {
+  return sessionExpired
+}
+
+/** Cierra solo la sesión local conservando la cola y la caché de esta cuenta. */
+export async function signOutKeepingChanges(): Promise<boolean> {
+  if (!saveOutbox()) return false
+  const { error } = await supabase.auth.signOut({ scope: 'local' })
+  return !error
+}
+
 export function retryPendingChanges() {
+  sessionExpired = false
+  syncIssue = null
   window.clearTimeout(retryTimer)
   retryDelay = RETRY_MIN_MS
   void flush()
@@ -194,7 +252,7 @@ async function execute(op: OutboxOp): Promise<{ status: number; message: string 
   try {
     let result: { error: { message: string } | null; status: number; count?: number | null }
     if (op.kind === 'rpc') {
-      if (getFailedCount() > 0) return { status: 409, message: 'Revisa los cambios rechazados antes de finalizar la compra.' }
+      if (op.fn === 'finish_purchase' && getFailedCount() > 0) return { status: 409, message: 'Revisa los cambios rechazados antes de finalizar la compra.' }
       result = await supabase.rpc(op.fn, op.args)
     } else if (op.kind === 'upsert') {
       result = await supabase.from(op.table).upsert(op.values, { onConflict: op.onConflict ?? 'id', ignoreDuplicates: op.ignoreDuplicates ?? false })
@@ -224,6 +282,21 @@ function isTemporaryServerFailure(status: number): boolean {
   return status === 401 || status === 408 || status === 429 || status >= 500
 }
 
+type Refresh = 'ok' | 'expired' | 'unavailable'
+
+/** Intenta renovar la sesión tras un 401: distingue una sesión caducada de un fallo de red. */
+async function refreshSession(): Promise<Refresh> {
+  try {
+    const { data, error } = await supabase.auth.refreshSession()
+    if (!error) return data.session ? 'ok' : 'expired'
+    const status = (error as { status?: number }).status
+    const retryable = error.name === 'AuthRetryableFetchError' || !status || status >= 500 || status === 429
+    return retryable ? 'unavailable' : 'expired'
+  } catch {
+    return 'unavailable'
+  }
+}
+
 function scheduleRetry() {
   window.clearTimeout(retryTimer)
   retryTimer = window.setTimeout(() => void flush(), retryDelay)
@@ -231,20 +304,41 @@ function scheduleRetry() {
 }
 
 export async function flush(): Promise<void> {
-  if (flushing || !userId || getPendingCount() === 0) return
+  if (flushing || !userId || sessionExpired || getPendingCount() === 0) return
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return
 
   flushing = true
   const flushingFor = userId
   let interrupted = false
+  let refreshed = false
   try {
     while (getPendingCount() > 0 && userId === flushingFor) {
       const head = queue.find((entry) => !entry.failure)!
+      inFlightId = head.id
       const failure = await execute(head.op)
+      inFlightId = null
       // La cola cambió de usuario mientras esperábamos la respuesta.
       if (userId !== flushingFor || !queue.includes(head)) {
         interrupted = true
         break
+      }
+
+      if (failure?.status === 401 && !refreshed) {
+        refreshed = true
+        const outcome = await refreshSession()
+        if (userId !== flushingFor || !queue.includes(head)) {
+          interrupted = true
+          break
+        }
+        if (outcome === 'ok') continue
+        if (outcome === 'expired') {
+          sessionExpired = true
+          syncIssue = SESSION_EXPIRED_MESSAGE
+          window.clearTimeout(retryTimer)
+          persist()
+          notify()
+          return
+        }
       }
 
       if (failure && (isNetworkFailure(failure.status, failure.message) || isTemporaryServerFailure(failure.status))) {
@@ -259,6 +353,7 @@ export async function flush(): Promise<void> {
       }
 
       syncIssue = null
+      refreshed = false
       retryDelay = RETRY_MIN_MS
       if (failure) {
         head.failure = { ...failure, at: Date.now() }
@@ -269,7 +364,7 @@ export async function flush(): Promise<void> {
       } else {
         queue.splice(queue.indexOf(head), 1)
         persist()
-        if (head.retryingFailure || head.op.kind === 'rpc' || head.op.table === 'purchase_history') {
+        if (head.retryingFailure || (head.op.kind === 'rpc' ? head.op.fn === 'finish_purchase' : head.op.table === 'purchase_history')) {
           for (const listener of recoveryListeners) listener()
         }
       }
@@ -277,6 +372,7 @@ export async function flush(): Promise<void> {
     }
   } finally {
     flushing = false
+    inFlightId = null
   }
   if (interrupted) void flush()
 }

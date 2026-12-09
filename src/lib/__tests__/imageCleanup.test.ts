@@ -7,7 +7,7 @@ vi.mock('../supabaseClient', () => ({ supabase: {
   }) }) }),
   storage: { from: () => ({ remove: server.remove }) },
 } }))
-const { deleteItemImage, deleteCatalogImage } = await import('../imageUpload')
+const { deleteItemImage, deleteCatalogImage, ownedItemPath } = await import('../imageUpload')
 beforeEach(() => { server.references = {}; server.error = false; server.remove.mockReset().mockResolvedValue({ error: null }) })
 
 describe('limpieza de fotos', () => {
@@ -29,6 +29,22 @@ describe('limpieza de fotos', () => {
     server.error = true
     await deleteCatalogImage('user', 'product', 'https://example.com/user/catalog/product.jpg')
     await deleteItemImage('user', 'item', 'https://example.com/other/item.jpg')
+    expect(server.remove).not.toHaveBeenCalled()
+  })
+  it('reconoce el nombre antiguo y el nombre único por subida, y no confunde ítems', () => {
+    const uuid = '123e4567-e89b-12d3-a456-426614174000'
+    expect(ownedItemPath('user', 'item', 'https://x/item-images/user/item.jpg?v=1')).toBe('user/item.jpg')
+    expect(ownedItemPath('user', 'item', `https://x/item-images/user/item-${uuid}.jpg?v=1`)).toBe(`user/item-${uuid}.jpg`)
+    expect(ownedItemPath('user', 'item', `https://x/item-images/other/item-${uuid}.jpg`)).toBeNull()
+    expect(ownedItemPath('user', 'item', `https://x/item-images/user/item2-${uuid}.jpg`)).toBeNull()
+    expect(ownedItemPath('user', 'item', 'https://x/item-images/user/copia/item.jpg')).toBeNull()
+  })
+  it('borra el archivo con nombre único del ítem y conserva el de una copia', async () => {
+    const uuid = '123e4567-e89b-12d3-a456-426614174000'
+    await deleteItemImage('user', 'item', `https://x/item-images/user/item-${uuid}.jpg?v=1`)
+    expect(server.remove).toHaveBeenCalledWith([`user/item-${uuid}.jpg`])
+    server.remove.mockClear()
+    await deleteItemImage('user', 'copia', `https://x/item-images/user/item-${uuid}.jpg?v=1`)
     expect(server.remove).not.toHaveBeenCalled()
   })
 })

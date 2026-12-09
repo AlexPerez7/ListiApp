@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { getFailedCount, getSyncIssue, retryPendingChanges, subscribeOutbox } from '../lib/outbox'
+import { getFailedCount, getSessionExpired, getSyncIssue, retryPendingChanges, signOutKeepingChanges, subscribeOutbox } from '../lib/outbox'
 import { useOnlineStatus } from '../hooks/useOnlineStatus'
 import { usePendingSync } from '../hooks/usePendingSync'
 import { pluralize } from '../lib/format'
@@ -16,6 +16,7 @@ export function SyncBanner({ onReview }: { onReview: () => void }) {
   const pending = usePendingSync()
   const syncIssue = useSyncExternalStore(subscribeOutbox, getSyncIssue)
   const failed = useSyncExternalStore(subscribeOutbox, getFailedCount)
+  const sessionExpired = useSyncExternalStore(subscribeOutbox, getSessionExpired)
   const [slow, setSlow] = useState(false)
   const updateAvailable = useUpdateStatus() === 'available'
   const [updateDismissed, setUpdateDismissed] = useState(false)
@@ -53,7 +54,8 @@ export function SyncBanner({ onReview }: { onReview: () => void }) {
       <div className={styles.syncBanner} role="alert">
         <Icon name="alert" size={15} />
         <span>{syncIssue}</span>
-        {online && hasPending && <button type="button" className={styles.updateButton} onClick={retryPendingChanges}>Reintentar</button>}
+        {sessionExpired && <button type="button" className={styles.updateButton} onClick={() => void signOutKeepingChanges()}>Volver a entrar</button>}
+        {online && hasPending && !sessionExpired && <button type="button" className={styles.updateButton} onClick={retryPendingChanges}>Reintentar</button>}
         {failed > 0 && <button type="button" className={styles.updateButton} onClick={onReview}>Revisar</button>}
       </div>
     )

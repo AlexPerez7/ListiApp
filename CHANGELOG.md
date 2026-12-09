@@ -5,6 +5,10 @@ Notas de publicación y de despliegue de cada versión. Volver al [README](READM
 ## Sin publicar
 
 - Migración `supabase/migrations/20261208120000_server_limits_and_rls_initplan.sql`: límites de longitud en el servidor para nombres, cantidades, URL de fotos e íconos (restricciones `not valid`, que no afectan a las filas existentes) y políticas RLS con `(select auth.uid())`. No cambia la interfaz ni exige subir la versión de la app. Aplícala en Supabase **antes** del próximo despliegue; es idempotente. Las pruebas la ejecutan dos veces en PGlite.
+- Migración `supabase/migrations/20261208130000_reorder_rpcs.sql`: funciones `reorder_items` y `reorder_categories`. **Debe aplicarse antes de publicar el frontend**: el reordenado por arrastre ahora las llama en vez de enviar un cambio por fila. Es idempotente y respeta RLS (security invoker).
+- Reordenar ítems o categorías envía una sola petición, y la cola fusiona cambios consecutivos sobre la misma fila (p. ej. marcar y desmarcar) sin tocar el que ya va en vuelo.
+- Si el servidor responde 401, la app intenta renovar la sesión antes de reintentar. Si ya no se puede renovar, avisa «Tu sesión caducó» con el botón «Volver a entrar», que cierra solo la sesión local y conserva los cambios pendientes en el dispositivo.
+- Cada foto de ítem se sube con un nombre único (`<ítem>-<uuid>.jpg`): las copias de una lista ya no cambian al reemplazar la foto del original. Las fotos antiguas siguen funcionando y la limpieza reconoce ambos nombres.
 
 ## 1.6 — Historial de compras
 

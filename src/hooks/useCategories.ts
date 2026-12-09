@@ -86,14 +86,7 @@ export function useCategories(userId: string) {
         )
         .sort(byPosition),
     )
-    orderedCategoryIds.forEach((id, index) => {
-      enqueue('reordenar las categorías', {
-        kind: 'update',
-        table: 'categories',
-        values: { position: index },
-        match: { id },
-      })
-    })
+    enqueue('reordenar las categorías', { kind: 'rpc', fn: 'reorder_categories', args: { p_ids: orderedCategoryIds } })
   }
 
   function deleteCategory(categoryId: string) {

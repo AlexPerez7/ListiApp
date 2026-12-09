@@ -10,8 +10,13 @@ function nextResult(call: string): Promise<Result> {
   return Promise.resolve(results.shift() ?? { error: null, status: 200 })
 }
 
+type Refresh = { data: { session: object | null }; error: { name: string; message: string; status?: number } | null }
+const retryable: Refresh = { data: { session: null }, error: { name: 'AuthRetryableFetchError', message: 'sin red', status: 0 } }
+const auth = vi.hoisted(() => ({ refresh: vi.fn(), signOut: vi.fn(async () => ({ error: null })) }))
+
 vi.mock('../supabaseClient', () => ({
   supabase: {
+    auth: { refreshSession: auth.refresh, signOut: auth.signOut },
     rpc: (fn: string) => nextResult(`rpc ${fn}`),
     from: (table: string) => ({
       upsert: () => nextResult(`upsert ${table}`),
@@ -34,6 +39,8 @@ beforeEach(() => {
   localStorage.clear()
   results.length = 0
   calls.length = 0
+  auth.refresh.mockReset().mockResolvedValue(retryable)
+  auth.signOut.mockClear()
 })
 
 afterEach(() => {
@@ -196,5 +203,129 @@ describe('cola de cambios', () => {
     await vi.waitFor(() => expect(calls).toHaveLength(1))
     outbox.setOutboxUser('u2')
     expect(outbox.getPendingCount()).toBe(0)
+  })
+})
+
+describe('sesión caducada', () => {
+  it('renueva la sesión tras un 401 y reenvía el cambio sin avisar', async () => {
+    results.push({ error: { message: 'JWT expired' }, status: 401 })
+    auth.refresh.mockResolvedValue({ data: { session: {} }, error: null })
+    outbox.setOutboxUser('u1')
+    outbox.enqueue('crear', { kind: 'upsert', table: 'lists', values: { id: '1' } })
+    await outbox.whenOutboxIdle()
+    expect(calls).toEqual(['upsert lists', 'upsert lists'])
+    expect(auth.refresh).toHaveBeenCalledTimes(1)
+    expect(outbox.getSyncIssue()).toBeNull(); expect(outbox.getSessionExpired()).toBe(false)
+  })
+  it('pide volver a entrar si la sesión no se puede renovar y conserva la cola', async () => {
+    results.push({ error: { message: 'JWT expired' }, status: 401 })
+    auth.refresh.mockResolvedValue({ data: { session: null }, error: { name: 'AuthApiError', message: 'Invalid Refresh Token', status: 400 } })
+    outbox.setOutboxUser('u1')
+    outbox.enqueue('crear', { kind: 'upsert', table: 'lists', values: { id: '1' } })
+    await vi.waitFor(() => expect(outbox.getSessionExpired()).toBe(true))
+    expect(outbox.getSyncIssue()).toMatch(/sesión caducó/)
+    await outbox.flush(); await outbox.flush()
+    expect(calls).toHaveLength(1); expect(auth.refresh).toHaveBeenCalledTimes(1)
+    expect(JSON.parse(localStorage.getItem('listiapp-outbox:u1')!)).toHaveLength(1)
+    expect(await outbox.signOutKeepingChanges()).toBe(true)
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
+    expect(localStorage.getItem('listiapp-outbox:u1')).not.toBeNull()
+  })
+  it('reintentar manualmente vuelve a probar la sesión', async () => {
+    results.push({ error: { message: 'JWT expired' }, status: 401 })
+    auth.refresh.mockResolvedValueOnce({ data: { session: null }, error: { name: 'AuthSessionMissingError', message: 'Auth session missing!', status: 400 } })
+    outbox.setOutboxUser('u1')
+    outbox.enqueue('crear', { kind: 'upsert', table: 'lists', values: { id: '1' } })
+    await vi.waitFor(() => expect(outbox.getSessionExpired()).toBe(true))
+    outbox.retryPendingChanges()
+    await outbox.whenOutboxIdle()
+    expect(outbox.getSessionExpired()).toBe(false); expect(outbox.getPendingCount()).toBe(0)
+  })
+  it('no confunde una caída de red al renovar con una sesión caducada', async () => {
+    results.push({ error: { message: 'JWT expired' }, status: 401 })
+    outbox.setOutboxUser('u1')
+    outbox.enqueue('crear', { kind: 'upsert', table: 'lists', values: { id: '1' } })
+    await vi.waitFor(() => expect(outbox.getSyncIssue()).not.toBeNull())
+    expect(outbox.getSessionExpired()).toBe(false); expect(outbox.getPendingCount()).toBe(1)
+  })
+  it('no guarda la sesión como cerrada si no se pudo guardar la cola', async () => {
+    results.push({ error: { message: 'caído' }, status: 500 })
+    outbox.setOutboxUser('u1')
+    outbox.enqueue('crear', { kind: 'upsert', table: 'lists', values: { id: '1' } })
+    await vi.waitFor(() => expect(outbox.getSyncIssue()).not.toBeNull())
+    const storage = vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('lleno') })
+    expect(await outbox.signOutKeepingChanges()).toBe(false)
+    expect(auth.signOut).not.toHaveBeenCalled()
+    storage.mockRestore()
+  })
+})
+
+describe('compactación de la cola', () => {
+  // El primer cambio queda en vuelo mientras se encolan los siguientes.
+  async function withBlockedHead(enqueueMore: () => void) {
+    let release!: () => void
+    results.push(new Promise<Result>((resolve) => { release = () => resolve({ error: null, status: 200 }) }) as unknown as Result)
+    outbox.setOutboxUser('u1')
+    outbox.enqueue('bloqueo', { kind: 'upsert', table: 'categories', values: { id: 'c0' } })
+    enqueueMore()
+    release()
+    await outbox.whenOutboxIdle()
+  }
+  it('fusiona cambios consecutivos sobre la misma fila, sin tocar el que está en vuelo', async () => {
+    await withBlockedHead(() => {
+      outbox.enqueue('marcar', { kind: 'update', table: 'items', values: { done: true }, match: { id: 'i1' } })
+      outbox.enqueue('desmarcar', { kind: 'update', table: 'items', values: { done: false }, match: { id: 'i1' } })
+      outbox.enqueue('renombrar', { kind: 'update', table: 'items', values: { name: 'Pan' }, match: { id: 'i1' } })
+      expect(outbox.getPendingCount()).toBe(2)
+    })
+    expect(calls).toEqual(['upsert categories', 'update items'])
+  })
+  it('no fusiona con una entrada en vuelo ni con filas distintas', async () => {
+    await withBlockedHead(() => {
+      outbox.enqueue('otro', { kind: 'upsert', table: 'categories', values: { id: 'c0' } })
+      outbox.enqueue('a', { kind: 'update', table: 'items', values: { done: true }, match: { id: 'i1' } })
+      outbox.enqueue('b', { kind: 'update', table: 'items', values: { done: true }, match: { id: 'i2' } })
+      expect(outbox.getPendingCount()).toBe(4)
+    })
+    expect(calls).toHaveLength(4)
+  })
+  it('incorpora ediciones al alta pendiente y deja solo el borrado si se elimina', async () => {
+    await withBlockedHead(() => {
+      outbox.enqueue('crear', { kind: 'upsert', table: 'items', values: { id: 'i1', name: 'Pan' } })
+      outbox.enqueue('editar', { kind: 'update', table: 'items', values: { name: 'Pan integral' }, match: { id: 'i1' } })
+      expect(JSON.parse(localStorage.getItem('listiapp-outbox:u1')!)[1].op.values).toEqual({ id: 'i1', name: 'Pan integral' })
+      outbox.enqueue('eliminar', { kind: 'delete', table: 'items', match: { id: 'i1' } })
+      expect(outbox.getPendingCount()).toBe(2)
+    })
+    expect(calls).toEqual(['upsert categories', 'delete items'])
+  })
+  it('no fusiona un alta de varias filas ni un cambio de otra tabla', async () => {
+    await withBlockedHead(() => {
+      outbox.enqueue('crear', { kind: 'upsert', table: 'items', values: [{ id: 'i1' }, { id: 'i2' }] })
+      outbox.enqueue('editar', { kind: 'update', table: 'items', values: { name: 'X' }, match: { id: 'i1' } })
+      outbox.enqueue('lista', { kind: 'update', table: 'lists', values: { name: 'X' }, match: { id: 'i1' } })
+      expect(outbox.getPendingCount()).toBe(4)
+    })
+  })
+  it('conserva el último orden de una misma lista y no mezcla listas ni confunde con finalizar', async () => {
+    await withBlockedHead(() => {
+      outbox.enqueue('orden', { kind: 'rpc', fn: 'reorder_items', args: { p_list_id: 'l1', p_ids: ['a', 'b'] } })
+      outbox.enqueue('orden', { kind: 'rpc', fn: 'reorder_items', args: { p_list_id: 'l1', p_ids: ['b', 'a'] } })
+      expect(outbox.isFinishQueued('l1')).toBe(false)
+      outbox.enqueue('orden', { kind: 'rpc', fn: 'reorder_items', args: { p_list_id: 'l2', p_ids: ['c'] } })
+      expect(outbox.getPendingCount()).toBe(3)
+      expect(JSON.parse(localStorage.getItem('listiapp-outbox:u1')!)[1].op.args.p_ids).toEqual(['b', 'a'])
+    })
+    expect(calls).toEqual(['upsert categories', 'rpc reorder_items', 'rpc reorder_items'])
+  })
+  it('un reordenado no dispara la recarga de recuperación ni se bloquea por rechazos previos', async () => {
+    const refresh = vi.fn(); const off = outbox.onOutboxRecovery(refresh)
+    results.push({ error: { message: 'rechazado' }, status: 403 })
+    outbox.setOutboxUser('u1')
+    outbox.enqueue('marcar', { kind: 'update', table: 'items', values: { done: true }, match: { id: 'i1' } })
+    outbox.enqueue('orden', { kind: 'rpc', fn: 'reorder_items', args: { p_list_id: 'l1', p_ids: ['a'] } })
+    await outbox.whenOutboxIdle()
+    expect(calls).toEqual(['update items', 'rpc reorder_items'])
+    expect(refresh).not.toHaveBeenCalled(); off()
   })
 })

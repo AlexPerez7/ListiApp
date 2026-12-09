@@ -449,9 +449,7 @@ export function useShoppingLists(userId: string) {
         positionById.has(item.id) ? { ...item, position: positionById.get(item.id)! } : item,
       ),
     }))
-    orderedItemIds.forEach((id, index) => {
-      enqueue('reordenar los ítems', { kind: 'update', table: 'items', values: { position: index }, match: { id } })
-    })
+    enqueue('reordenar los ítems', { kind: 'rpc', fn: 'reorder_items', args: { p_list_id: listId, p_ids: orderedItemIds } })
   }
 
   function deleteItem(listId: string, itemId: string) {

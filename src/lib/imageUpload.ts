@@ -41,9 +41,12 @@ function compressImage(file: File): Promise<Blob> {
   })
 }
 
+// Cada subida usa un nombre propio: las copias de un ítem (duplicar lista,
+// plantillas, repetir compra) conservan la URL anterior y no deben cambiar ni
+// quedar con la imagen en caché cuando se reemplaza la foto del original.
 export async function uploadItemImage(userId: string, itemId: string, file: File): Promise<string> {
   const blob = await compressImage(file)
-  const path = `${userId}/${itemId}.jpg`
+  const path = `${userId}/${itemId}-${crypto.randomUUID()}.jpg`
 
   const { error } = await supabase.storage
     .from('item-images')
@@ -59,6 +62,14 @@ export async function uploadItemImage(userId: string, itemId: string, file: File
   return `${data.publicUrl}?v=${Date.now()}`
 }
 
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** Ruta del archivo si pertenece a este ítem: `<usuario>/<ítem>.jpg` (antiguo) o `<usuario>/<ítem>-<uuid>.jpg`. */
+export function ownedItemPath(userId: string, itemId: string, imageUrl: string): string | null {
+  const pattern = new RegExp(`${escapeRegExp(userId)}/${escapeRegExp(itemId)}(?:-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?\\.jpg`)
+  return imageUrl.match(pattern)?.[0] ?? null
+}
+
 // Borra la foto de un item de Storage, pero solo si el item es el dueño del
 // archivo (no una copia duplicada de otro item), ningún otro item la sigue
 // usando (incluido el propio ítem si su borrado/actualización falló;
@@ -68,8 +79,8 @@ export async function uploadItemImage(userId: string, itemId: string, file: File
 // lib/productPhotos.ts) para autocompletar próximas compras.
 export async function deleteItemImage(userId: string, itemId: string, imageUrl: string | undefined) {
   if (!imageUrl) return
-  const path = `${userId}/${itemId}.jpg`
-  if (!imageUrl.includes(path)) return
+  const path = ownedItemPath(userId, itemId, imageUrl)
+  if (!path) return
 
   const [itemsResult, photosResult, catalogResult] = await Promise.all([
     supabase.from('items').select('id', { count: 'exact', head: true }).like('image_url', `%${path}%`),
