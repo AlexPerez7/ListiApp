@@ -1,5 +1,5 @@
 import type { ShoppingList } from '../types'
-import { canonicalProductName, normalizeProductName } from './productCatalog'
+import { canonicalProductName, normalizeProductName, productSearchVariants } from './productCatalog'
 import { matchesProductSearch } from './search'
 
 export interface ItemMemory {
@@ -65,7 +65,6 @@ export function matchSuggestions(
   const excluded = new Set([...exclude].map(canonicalProductName))
 
   const consider = (name: string) => {
-    if (matches.length >= limit) return
     const key = normalizeProductName(name)
     const canonical = canonicalProductName(name)
     if (seen.has(canonical) || excluded.has(canonical) || key === needle) return
@@ -78,5 +77,13 @@ export function matchSuggestions(
   if (needle) {
     for (const name of catalogNames) consider(capitalize(name))
   }
-  return matches
+  if (!needle) return matches.slice(0, limit)
+
+  // Primero los productos que contienen lo escrito como palabra completa
+  // («Pan integral»), luego los que solo lo tienen como inicio o en medio de
+  // otra palabra («Pañales»). El orden previo se mantiene dentro de cada grupo.
+  const hasWholeWord = (name: string) =>
+    productSearchVariants(name).some((variant) => variant.split(' ').includes(needle))
+  const ranked = [...matches.filter(hasWholeWord), ...matches.filter((name) => !hasWholeWord(name))]
+  return ranked.slice(0, limit)
 }

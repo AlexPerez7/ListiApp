@@ -29,4 +29,12 @@ describe('memoria de ítems', () => {
     expect(matchSuggestions(memory.names, ['cafetera', 'cafe'], 'caf', new Set())).toEqual(['Café', 'Cafetera'])
     expect(matchSuggestions(memory.names, [], 'leche', new Set())).toEqual([])
   })
+
+  it('prioriza lo que empieza con lo escrito antes que coincidencias en medio', () => {
+    expect(matchSuggestions(['Pañales'], ['pan de molde', 'pan integral', 'pañales'], 'pan', new Set())).toEqual([
+      'Pan de molde',
+      'Pan integral',
+      'Pañales',
+    ])
+  })
 })

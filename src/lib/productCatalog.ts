@@ -63,6 +63,10 @@ export const DEFAULT_PRODUCT_CATALOG: { name: string; iconKey: string }[] = [
 
   // Panadería
   { name: 'pan', iconKey: 'bread' },
+  { name: 'pan de molde', iconKey: 'bread' },
+  { name: 'pan integral', iconKey: 'bread' },
+  { name: 'marraqueta', iconKey: 'bread' },
+  { name: 'hallulla', iconKey: 'bread' },
   { name: 'tostadas', iconKey: 'bread' },
   { name: 'galleta', iconKey: 'cookie' },
   { name: 'torta', iconKey: 'cake' },

@@ -17,7 +17,7 @@ async function mount(element: React.ReactNode) {
 }
 describe('formularios de compra', () => {
   it.each([false, true])('seleccionar una sugerencia espera a Agregar antes de guardar (comprado: %s)', async (alreadyBought) => {
-    const add = vi.fn(), toggle = vi.fn()
+    const add = vi.fn(), toggle = vi.fn(), close = vi.fn()
     const categories = [
       { id: 'c1', name: 'Habitual', icon: '🍞', position: 0 },
       { id: 'c2', name: 'Elegida', icon: '🛒', position: 1 },
@@ -25,7 +25,7 @@ describe('formularios de compra', () => {
     await mount(<><ToastHost aboveTabs={false} /><AddItemSheet currency="CLP"
       items={alreadyBought ? [{ id: 'i1', name: 'Pan', done: true, position: 0, createdAt: 1 }] : []}
       categories={categories} itemMemory={{ names: ['Pan'], categoryByName: new Map([['pan', 'c1']]) }}
-      productCatalog={new Map()} onAdd={add} onToggleItem={toggle} onClose={vi.fn()} /></>)
+      productCatalog={new Map()} onAdd={add} onToggleItem={toggle} onClose={close} /></>)
     const suggestion = [...document.querySelectorAll('button')].find((button) => button.className.includes('suggestion'))!
     await act(async () => suggestion.click())
     expect(document.querySelector<HTMLInputElement>('input[type="text"]')!.value).toBe('Pan')
@@ -37,7 +37,9 @@ describe('formularios de compra', () => {
     await act(async () => category.click())
     expect(add).not.toHaveBeenCalled()
     expect(toggle).not.toHaveBeenCalled()
+    expect(close).not.toHaveBeenCalled()
     await act(async () => document.querySelector<HTMLButtonElement>('button[type="submit"]')!.click())
+    expect(close).toHaveBeenCalledTimes(1)
     if (alreadyBought) {
       expect(toggle).toHaveBeenCalledWith('i1')
       expect(add).not.toHaveBeenCalled()

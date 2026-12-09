@@ -26,9 +26,8 @@ interface AddItemSheetProps {
   onClose: () => void
 }
 
-// Panel para agregar ítems. Queda abierto después de cada alta para poder
-// cargar varios seguidos; la categoría se completa sola si el producto ya
-// se compró antes.
+// Panel para agregar ítems. Se cierra después de agregar; la categoría se
+// completa sola si el producto ya se compró antes.
 export function AddItemSheet({
   items,
   categories,
@@ -77,27 +76,24 @@ export function AddItemSheet({
     const existing = items.find((item) => normalizeProductName(item.name) === key)
 
     if (existing && !existing.done) {
+      // Ya está pendiente: avisamos y dejamos el panel abierto.
       setNotice({ text: `«${existing.name}» ya está en la lista`, warn: true })
+      return
     } else if (existing) {
       // Ya estaba comprado: lo devolvemos a pendientes en vez de duplicarlo.
       onToggleItem(existing.id)
-      setNotice({ text: `«${existing.name}» volvió a pendientes` })
       showToast({ kind: 'success', message: `«${existing.name}» volvió a pendientes`, placement: 'top' })
     } else {
       onAdd({ name: trimmed, ...purchase, categoryId: chosenCategoryId || undefined })
-      setNotice({ text: `«${trimmed}» agregado` })
       showToast({ kind: 'success', message: `Producto agregado: ${trimmed}`, placement: 'top' })
     }
 
-    setName('')
-    setDraft({ quantity: '1', unit: 'unit', price: '', mode: 'unit' })
-    setManualCategoryId(null)
+    onClose()
   }
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
     add(name, categoryId)
-    nameInputRef.current?.focus()
   }
 
   return (
@@ -163,7 +159,7 @@ export function AddItemSheet({
 
         <div className="btn-row">
           <button type="button" className="btn" onClick={onClose}>
-            Listo
+            Cancelar
           </button>
           <button type="submit" className="btn btn-accent" disabled={!name.trim()}>
             <Icon name="plus" size={18} />
