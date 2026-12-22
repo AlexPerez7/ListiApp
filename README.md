@@ -161,3 +161,7 @@ Más detalles de arquitectura, respaldos, catálogo y mantenimiento en la **[gu�
 
 - [Guía técnica y de mantenimiento](docs/MAINTENANCE.md)
 - [Historial de versiones y notas de despliegue](CHANGELOG.md)
+
+## 📄 Licencia
+
+[MIT](LICENSE).

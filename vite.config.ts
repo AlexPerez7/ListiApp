@@ -1,5 +1,7 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { buildCsp } from './src/lib/csp.ts'
 import { isPublicSupabaseKey } from './src/lib/publicKey.ts'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -10,6 +12,25 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 // repositorio (el workflow de deploy define BASE_PATH=/ListiApp/); en
 // desarrollo o con dominio propio es la raíz.
 const base = process.env.BASE_PATH ?? '/'
+
+// Inserta la CSP solo en el build: en desarrollo Vite necesita scripts en línea.
+function contentSecurityPolicy(supabaseUrl: string | undefined): Plugin {
+  return {
+    name: 'listiapp-csp',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(source) {
+        // El navegador normaliza los saltos de línea antes de calcular el hash.
+        const html = source.replace(/\r\n/g, '\n')
+        const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+          .map((match) => createHash('sha256').update(match[1]).digest('base64'))
+        const meta = `<meta http-equiv="Content-Security-Policy" content="${buildCsp(supabaseUrl, hashes)}" />`
+        return html.replace('<meta charset="UTF-8" />', `$&\n    ${meta}`)
+      },
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -33,6 +54,7 @@ export default defineConfig(({ mode }) => {
   },
   plugins: [
     react(),
+    contentSecurityPolicy(env.VITE_SUPABASE_URL),
     VitePWA({
       // 'prompt': la versión nueva se descarga pero no se activa sola; la
       // persona decide cuándo actualizar (ver src/lib/appUpdate.ts).

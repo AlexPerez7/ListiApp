@@ -2,6 +2,15 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## 1.10.1 — Mantenimiento
+
+Sin migraciones de Supabase.
+
+- El sitio publicado declara una Content Security Policy (se genera al compilar; en desarrollo no se aplica).
+- Dependencias actualizadas dentro de sus rangos (0 vulnerabilidades en `npm audit`), acciones de GitHub al día y Dependabot mensual.
+- Licencia MIT.
+- Una prueba impide que las monedas de la app y las de la base de datos se desalineen.
+
 ## 1.10.0 — Modo sin conexión
 
 Sin migraciones de Supabase.

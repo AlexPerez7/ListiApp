@@ -7,7 +7,7 @@ import { CURRENCIES } from './currencies'
 export { CURRENCIES } from './currencies'
 export type { CurrencyOption } from './currencies'
 
-const REGION_CURRENCY: Record<string, string> = {
+export const REGION_CURRENCY: Record<string, string> = {
   CL: 'CLP',
   AR: 'ARS',
   MX: 'MXN',

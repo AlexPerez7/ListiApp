@@ -12,7 +12,7 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 |---|--------|------|-----------|----------|--------|
 | 1 | Activar `strict` en TypeScript (ya compila sin errores) | Calidad | Alta | S | ✅ 1.7.0 |
 | 2 | Ejecutar CI en ramas y PR, no solo en el push a `main` | CI/CD | Alta | S | ✅ 1.7.0 |
-| 3 | `npm audit fix` (sin `--force`) y actualizar dependencias menores | Dependencias | Alta | S | Parcial 1.7.0 |
+| 3 | `npm audit fix` (sin `--force`) y actualizar dependencias menores | Dependencias | Alta | S | ✅ 1.10.1 |
 | 4 | Reordenar ítems con una sola petición en vez de N | Rendimiento/sync | Alta | S–M | ✅ 1.7.0 |
 | 5 | Caché local y cola en IndexedDB en vez de `localStorage` | Offline | Alta | L | ✅ 1.10.0 |
 | 6 | Sesión caducada: pedir volver a entrar en vez de reintentar sin fin | Sync/UX | Alta | S | ✅ 1.7.0 |
@@ -27,7 +27,7 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 15 | Reducir el bundle inicial (417 kB) | Rendimiento | Baja | M |  |
 | 16 | Registro de errores en producción | Observabilidad | Baja | S–M |  |
 | 17 | Endurecer la autenticación en Supabase | Seguridad | Baja | S |  |
-| 18 | Añadir `LICENSE` (pendiente en el checkpoint) | Repo | Baja | S |  |
+| 18 | Añadir `LICENSE` (pendiente en el checkpoint) | Repo | Baja | S | ✅ 1.10.1 (MIT) |
 | 19 | Funciones PWA: accesos directos, Web Share Target | Producto | Baja | M |  |
 | 20 | Límites de longitud en el servidor para nombres y textos | Backend/seguridad | Alta | S | ✅ 1.7.0 |
 | 21 | Foto de ítem con nombre único por subida (las copias comparten archivo) | Sync/datos | Media | S | ✅ 1.7.0 |
@@ -37,10 +37,10 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 25 | Sincronizar las preferencias entre dispositivos | Producto | Baja | M |  |
 | 26 | Tamaños de letra en `rem` | Accesibilidad | Media | S–M | ✅ 1.8.0 |
 | 27 | Anuncios de drag & drop en español | Accesibilidad | Media | S | ✅ 1.8.0 |
-| 28 | Content Security Policy | Seguridad | Baja | S |  |
-| 29 | Moneda por defecto y lista de monedas duplicada en TS y SQL | Mantenibilidad | Baja | S |  |
+| 28 | Content Security Policy | Seguridad | Baja | S | ✅ 1.10.1 |
+| 29 | Moneda por defecto y lista de monedas duplicada en TS y SQL | Mantenibilidad | Baja | S | ✅ 1.10.1 (con prueba) |
 | 30 | Pantalla encendida durante la compra (Wake Lock) | Producto | Baja | S | ✅ 1.8.0 |
-| 31 | App Android en formato APK | Producto | Baja | M | En evaluación |
+| 31 | App Android en formato APK | Producto | Baja | M | Descartada: seguimos con la PWA |
 
 ---
 
