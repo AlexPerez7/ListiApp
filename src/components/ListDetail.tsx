@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import type { Category, Item, ShoppingList } from '../types'
+import type { Category, Item, ShoppingList, Purchase } from '../types'
 import type { NewItemInput } from '../hooks/useShoppingLists'
 import { UNCATEGORIZED_LABEL } from '../lib/categories'
 import { createDragAnnouncements, dragInstructions } from '../lib/dragAnnouncements'
@@ -43,6 +43,7 @@ import styles from './ListDetail.module.css'
 
 interface ListDetailProps {
   list: ShoppingList
+  purchases?: Purchase[]
   categories: Category[]
   itemMemory: ItemMemory
   productCatalog: Map<string, CatalogIcon>
@@ -114,6 +115,7 @@ const lockToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 })
 
 export function ListDetail({
   list,
+  purchases,
   categories,
   itemMemory,
   productCatalog,
@@ -473,6 +475,7 @@ export function ListDetail({
         <AddItemSheet
           currency={currency}
           items={list.items}
+          purchases={purchases}
           categories={categories}
           itemMemory={itemMemory}
           productCatalog={productCatalog}

@@ -2,6 +2,15 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## 1.12.0 — Gastos y atajos
+
+Sin migraciones de Supabase.
+
+- Historial → «Gastos»: total por mes y por categoría, cada moneda por separado, con las compras que superaron su presupuesto.
+- Al agregar un producto se muestra el último precio pagado en esa moneda, con un botón para usarlo.
+- La app instalada tiene accesos directos («Nueva lista», «Historial») y aparece en el menú «Compartir» de Android: cada línea del texto se convierte en un ítem.
+- React y Supabase van en archivos aparte: las actualizaciones descargan mucho menos (la primera carga pesa lo mismo).
+
 ## 1.11.0 — Cuenta y observabilidad
 
 La migración `supabase/migrations/20261222200301_user_prefs_and_error_log.sql` ya está aplicada en producción.

@@ -7,43 +7,61 @@
 ## Repositorio
 
 - Rama: `main`, sincronizada con `origin/main`.
-- Último cambio publicado: release 1.11.0 (verificar HEAD con Git).
-- Versión de la app: 1.11.0 (`package.json`).
-- [mejoras.md](../../mejoras.md) (lista de propuestas con lo hecho ya marcado) está versionado desde el commit de documentación posterior a `fb3801a`.
+- Último cambio publicado: release 1.12.0 (verificar HEAD con Git). Versión en `package.json`: 1.12.0.
+- Lista de propuestas con lo hecho marcado: [mejoras.md](../../mejoras.md). Detalle por versión: [CHANGELOG.md](../../CHANGELOG.md).
 
 ## Entregable activo
 
-Quedan las tandas 3 (13, 19, 15), 4 (12: listas compartidas por lista, con enlace) y 5 (11: pruebas de hooks y E2E). Publicadas la 1.10.1 y la 1.11.0. APK descartada: se sigue con la PWA.
+El usuario pidió hacer todos los puntos abiertos de `mejoras.md`, por tandas y con su OK antes de cada publicación. Sesión pausada tras la tanda 3; no hay trabajo sin confirmar.
 
-## Último trabajo
+| Tanda | Puntos | Estado |
+|---|---|---|
+| 1. Mantenimiento | 3, 18, 28, 29 | Publicada en 1.10.1 |
+| 2. Backend | 8, 9, 16, 17, 25 | Publicada en 1.11.0 (17: falta el panel) |
+| 3. Producto | 13, 15, 19 | Publicada en 1.12.0 (15: solo parcial) |
+| 4. Listas compartidas | 12 | **Pendiente** |
+| 5. Pruebas | 11 | **Pendiente** |
 
-- **1.9.0** — Privacidad: borrar compras del historial, eliminar la cuenta y corrección al borrar categorías usadas en compras finalizadas (migraciones `20261222173615` y `20261222181033`, aplicadas en producción). Probada a mano por el usuario antes de publicar.
-- Detalle de cada versión en [CHANGELOG.md](../../CHANGELOG.md).
+Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin conexión).
+
+## Lo que sigue
+
+### Tanda 4: listas compartidas (12)
+
+- **Decidido:** se comparte una lista concreta mediante un enlace de invitación; quien entra puede ver y editar sus ítems.
+- Sin diseñar. Conviene un ADR corto antes de escribir código. Puntos a resolver: tabla de miembros e invitaciones (caducidad, revocación), RLS de `lists`/`items`, Realtime de ítems, fotos (carpeta por usuario), categorías y catálogo (son de cada persona), «Finalizar compra» (¿quién la guarda?), borrado de cuenta del dueño, y que la cola trate como rechazo la pérdida de acceso.
+- Requiere migraciones: aplicarlas antes de publicar y solo con autorización.
+
+### Tanda 5: pruebas (11)
+
+- Pruebas de `useShoppingLists`, `useCategories` y `useProductCatalog`; conviene sacar el mapeo de filas a `src/lib/`.
+- E2E con Playwright: crear lista, agregar, marcar, finalizar y el caso sin conexión. En esta sesión se probó la app en Edge con `playwright-core` e interceptando un Supabase falso (sirve de base).
+
+## Acciones manuales del usuario
+
+- Panel de Supabase → Authentication: longitud mínima 8, confirmación de correo y, si el plan lo permite, contraseñas filtradas. No usar `supabase config push`.
+- En el teléfono: probar la app sin conexión (modo avión), los accesos directos y «Compartir → ListiApp» (puede requerir reinstalar la PWA).
+- Comprobar que con la CSP (1.10.1) se ven las fotos y sincroniza.
+- Proteger `main` en GitHub para que exija el check de `ci.yml`.
+
+## Pendientes menores
+
+- Al borrar una compra no se borran las fotos de sus ítems (se borran al eliminar la cuenta).
+- La primera carga sigue pesando unos 469 kB (15): solo se repartió en fragmentos.
+- Saltos mayores sin evaluar: TypeScript 7, PGlite 0.6, `@types/node` 26.
+- Validar las restricciones `not valid` de la migración `20261208120000` y revisar el Performance Advisor.
+- Comprobar a mano el 200 % de tamaño de letra, los anuncios con lector de pantalla y la pantalla encendida.
+- Las fotos del catálogo siguen con nombre fijo (`catalog/<id>.jpg`).
+- Confirmar si se mantiene la separación README / CHANGELOG / MAINTENANCE.
+- APK (31): descartada, se sigue con la PWA.
 
 ## Base de datos y herramientas
 
-- Las migraciones `20261116160000` y `20261116170000` ya estaban aplicadas a mano en producción; se registraron en el historial con `migration repair`. Con `20261208120000` y `20261208130000`, el historial local y el remoto coinciden (verificado con `supabase migration list --remote`).
-- Supabase CLI en `~/.local/bin/supabase` (3.7.0 en el equipo actual), con sesión iniciada y proyecto enlazado a **ListiApp** (`supabase/.temp/` está ignorado por Git). Hay que pasar `--remote`; las escrituras en producción piden `--yes` y la autorización del usuario en la conversación.
-
-## Cambios pendientes
-
-- Al borrar una compra no se borran las fotos de sus ítems (se borran al eliminar la cuenta).
-
-## Decisiones
-
-- **Aprobadas por el usuario:** las tandas 1 a 4 y sus dos versiones, con push a `main` y migraciones aplicadas en producción cada vez que lo autorizó.
-- **Pendientes:**
-  - Ajustar la autenticación en el panel de Supabase (longitud mínima 8, confirmación de correo).
-  - Confirmar si se mantiene la separación README / CHANGELOG / MAINTENANCE o se vuelve a un único README.
-  - El usuario pidió hacer los puntos abiertos de [mejoras.md](../../mejoras.md) por tandas, con OK antes de cada publicación.
-
-## Pendientes menores de lo ya publicado
-
-- Proteger `main` en GitHub para que exija el check de `ci.yml` (acción manual).
-- Dependencias: actualizaciones menores, Dependabot, acciones de GitHub en Node 20 y revisar el `override` de `glob`.
-- Validar las restricciones `not valid` de la migración `20261208120000` cuando se quiera (`validate constraint`) y revisar el Performance Advisor del panel.
-- Comprobar a mano en la app publicada el 200 % de tamaño de letra, los anuncios con un lector de pantalla y la pantalla encendida.
-- Las fotos del catálogo siguen con nombre fijo (`catalog/<id>.jpg`).
+- Migraciones locales y remotas al día hasta `20261222200301_user_prefs_and_error_log.sql`.
+- Supabase CLI 3.7.0 en `~/.local/bin/supabase`, proyecto **ListiApp** enlazado. Usar `--remote`; las escrituras piden `--yes`. `supabase migration new` se queda esperando stdin: añadir `</dev/null`.
+- En Supabase, `http://localhost:5173/**` está en las Redirect URLs para probar en local.
+- `npm run dev` usa la base de producción.
+- Push como `AlexPerez7`: este repositorio usa Git Credential Manager (configuración local), porque el global usa `gh` con otra cuenta.
 
 ## Autorizaciones y restricciones vigentes
 
@@ -52,14 +70,10 @@ Quedan las tandas 3 (13, 19, 15), 4 (12: listas compartidas por lista, con enlac
 - Sin atribución a Claude en commits.
 - Las capturas siempre con datos de demostración; no usar `.env` ni datos reales.
 
-## Revisiones y hallazgos
-
-- No disponible.
-
 ## Bloqueos
 
 - Ninguno conocido.
 
 ## Siguiente acción
 
-- Preparar la tanda 3.
+- Esperar al usuario y retomar por la tanda 4 (diseño primero).

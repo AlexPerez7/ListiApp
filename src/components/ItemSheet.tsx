@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import type { Category, Item } from '../types'
+import type { Category, Item, Purchase } from '../types'
+import { lastPrice } from '../lib/stats'
+import { formatPrice, priceToInput } from '../lib/format'
 import type { NewItemInput } from '../hooks/useShoppingLists'
 import { normalizeProductName, type CatalogIcon } from '../lib/productCatalog'
 import { matchSuggestions, type ItemMemory } from '../lib/itemSuggestions'
 import { describeUploadError } from '../lib/imageUpload'
-import { readPurchaseDraft } from '../lib/pricing'
+import { QUANTITY_UNITS, readPurchaseDraft } from '../lib/pricing'
 import { usePrefs } from '../lib/prefs'
 import { showToast } from '../lib/toast'
 import { BottomSheet } from './BottomSheet'
@@ -17,6 +19,8 @@ import { usePurchaseDraft } from '../hooks/usePurchaseDraft'
 
 interface AddItemSheetProps {
   items: Item[]
+  /** Historial, para sugerir el último precio pagado. */
+  purchases?: Purchase[]
   currency?: string
   categories: Category[]
   itemMemory: ItemMemory
@@ -30,6 +34,7 @@ interface AddItemSheetProps {
 // completa sola si el producto ya se compró antes.
 export function AddItemSheet({
   items,
+  purchases,
   categories,
   itemMemory,
   productCatalog,
@@ -63,6 +68,8 @@ export function AddItemSheet({
     () => matchSuggestions(itemMemory.names, [...productCatalog].map(([key, value]) => value.name ?? key), name, pendingNames),
     [itemMemory.names, productCatalog, name, pendingNames],
   )
+
+  const paid = useMemo(() => lastPrice(purchases ?? [], name, currency), [purchases, name, currency])
 
   function add(rawName: string, chosenCategoryId: string) {
     const trimmed = rawName.trim()
@@ -118,6 +125,13 @@ export function AddItemSheet({
           />
         </div>
         <PurchaseFields currency={currency} draft={draft} onChange={setDraft} />
+        {paid && (
+          <p className={styles.notice}>
+            Última vez: {formatPrice(paid.price, currency)}{paid.mode === 'unit' ? ` por ${QUANTITY_UNITS.find((entry) => entry.value === (paid.unit ?? 'unit'))!.per}` : ' en total'} ({new Date(paid.date).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })}){' '}
+            <button type="button" className="chip" onClick={() => setDraft({ ...draft, price: priceToInput(paid.price, currency), mode: paid.mode,
+              unit: paid.mode === 'unit' ? paid.unit ?? 'unit' : draft.unit, legacyQuantity: undefined })}>Usar</button>
+          </p>
+        )}
 
         <div role="status">
           {notice && (

@@ -354,6 +354,25 @@ export function useShoppingLists(userId: string) {
     return list.id
   }
 
+  /** Agrega varios ítems de una vez (texto compartido). Omite los que ya están pendientes. */
+  function addItems(listId: string, entries: { name: string; quantity?: string }[]) {
+    const now = Date.now()
+    const present = new Set(listsRef.current.find((list) => list.id === listId)?.items
+      .filter((item) => !item.done).map((item) => normalizeProductName(item.name)))
+    const items: Item[] = []
+    for (const entry of entries) {
+      const key = normalizeProductName(entry.name)
+      if (present.has(key)) continue
+      present.add(key)
+      items.push({ id: crypto.randomUUID(), name: entry.name, quantity: entry.quantity, done: false,
+        position: now + items.length, createdAt: now + items.length })
+    }
+    if (items.length === 0) return 0
+    updateList(listId, (list) => ({ ...list, items: [...list.items, ...items] }))
+    enqueue('agregar los ítems', { kind: 'upsert', table: 'items', values: items.map((item) => itemToRow(listId, item)) })
+    return items.length
+  }
+
   function addItem(listId: string, input: NewItemInput) {
     const now = Date.now()
     const item: Item = {
@@ -531,6 +550,7 @@ export function useShoppingLists(userId: string) {
     repeatPurchase,
     importBackup,
     addItem,
+    addItems,
     updateItem,
     toggleItem,
     uncheckAll,

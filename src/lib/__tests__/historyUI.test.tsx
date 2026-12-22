@@ -54,7 +54,8 @@ describe('historial y moneda en pantalla', () => {
     const purchase = previewPurchase(list, 'CLP', [], new Map(), 'p')
     const host = await mount(<History purchases={[purchase]} loading={false} onRepeat={repeat} onDelete={vi.fn()} />)
     expect(host.textContent).toContain('CLP'); expect(host.textContent).not.toContain('USD')
-    await act(async () => host.querySelector('button')!.click())
+    const card = [...host.querySelectorAll('button')].find((entry) => entry.querySelector('time'))!
+    await act(async () => card.click())
     const button = [...document.querySelectorAll('button')].find((entry) => entry.textContent?.includes('Repetir compra'))!
     expect(button.disabled).toBe(true)
     await act(async () => button.click()); expect(repeat).not.toHaveBeenCalled()

@@ -22,13 +22,13 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 10 | Compactar la cola (fusionar cambios sobre la misma fila) | Sync | Media | M | ✅ 1.7.0 |
 | 11 | Pruebas de los hooks de datos y E2E con Playwright | Pruebas | Media | M–L |  |
 | 12 | Listas compartidas (familia/pareja) | Producto | Media | L |  |
-| 13 | Estadísticas de gasto e historial de precios | Producto | Media | M |  |
+| 13 | Estadísticas de gasto e historial de precios | Producto | Media | M | ✅ 1.12.0 |
 | 14 | Borrar compras del historial | Producto | Media | S–M | ✅ 1.9.0 |
-| 15 | Reducir el bundle inicial (417 kB) | Rendimiento | Baja | M |  |
+| 15 | Reducir el bundle inicial (417 kB) | Rendimiento | Baja | M | Parcial 1.12.0: repartido en fragmentos |
 | 16 | Registro de errores en producción | Observabilidad | Baja | S–M | ✅ 1.11.0 |
 | 17 | Endurecer la autenticación en Supabase | Seguridad | Baja | S | App hecha (1.11.0); falta el panel |
 | 18 | Añadir `LICENSE` (pendiente en el checkpoint) | Repo | Baja | S | ✅ 1.10.1 (MIT) |
-| 19 | Funciones PWA: accesos directos, Web Share Target | Producto | Baja | M |  |
+| 19 | Funciones PWA: accesos directos, Web Share Target | Producto | Baja | M | ✅ 1.12.0 |
 | 20 | Límites de longitud en el servidor para nombres y textos | Backend/seguridad | Alta | S | ✅ 1.7.0 |
 | 21 | Foto de ítem con nombre único por subida (las copias comparten archivo) | Sync/datos | Media | S | ✅ 1.7.0 |
 | 22 | RLS con `(select auth.uid())` para que Postgres no la reevalúe en cada fila | Backend/rendimiento | Media | S | ✅ 1.7.0 |

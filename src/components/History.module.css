@@ -9,3 +9,4 @@
 .items { list-style: none; padding: 0; }
 .items li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--color-border); }
 .items small { display: block; margin-top: 4px; }
+.views { margin-bottom: 12px; }

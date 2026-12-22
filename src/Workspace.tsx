@@ -7,6 +7,7 @@ import { fetchLists, useShoppingLists } from './hooks/useShoppingLists'
 import { fetchCategories, useCategories } from './hooks/useCategories'
 import { fetchCatalog, useProductCatalog } from './hooks/useProductCatalog'
 import { useRoute } from './hooks/useRoute'
+import { NEW_LIST_HASH, clearSharedText, parseItemLines, readSharedText } from './lib/sharedText'
 import { uploadItemImage, deleteItemImage, uploadCatalogImage, deleteCatalogImage } from './lib/imageUpload'
 import { rememberProductPhoto } from './lib/productPhotos'
 import { buildItemMemory } from './lib/itemSuggestions'
@@ -36,6 +37,7 @@ const Home = lazy(() => import('./components/Home').then((module) => ({ default:
 const Categories = lazy(() => import('./components/Categories').then((module) => ({ default: module.Categories })))
 const Products = lazy(() => import('./components/Products').then((module) => ({ default: module.Products })))
 const ListDetail = lazy(() => import('./components/ListDetail').then((module) => ({ default: module.ListDetail })))
+const ImportItemsSheet = lazy(() => import('./components/ImportItemsSheet').then((module) => ({ default: module.ImportItemsSheet })))
 const Settings = lazy(() => import('./components/Settings').then((module) => ({ default: module.Settings })))
 const SyncRecoverySheet = lazy(() => import('./components/SyncRecoverySheet').then((module) => ({ default: module.SyncRecoverySheet })))
 
@@ -52,6 +54,10 @@ export default function Workspace({ user }: { user: User }) {
   const [backupStatus, setBackupStatus] = useState('')
   const [reviewingSync, setReviewingSync] = useState(false)
   const { route, openList, closeList, setTab } = useRoute()
+  const [startCreating] = useState(() => window.location.hash === NEW_LIST_HASH)
+  const [shared, setShared] = useState(() => parseItemLines(readSharedText() ?? ''))
+  // El atajo se usa una sola vez: recargar no vuelve a abrir el panel.
+  useEffect(() => { if (window.location.hash === NEW_LIST_HASH) window.history.replaceState(null, '', '#/') }, [])
 
   const history = usePurchaseHistory(userId)
   const shopping = useShoppingLists(userId)
@@ -342,6 +348,24 @@ export default function Workspace({ user }: { user: User }) {
     await clearCache(userId)
   }
 
+  function closeShared() {
+    clearSharedText()
+    setShared([])
+  }
+
+  function handleImportShared(listId?: string) {
+    const target = listId ?? shopping.createList('Lista compartida', preferences.currency)
+    // La lista recién creada todavía no está en `lists`: se abre igual por su id.
+    const added = shopping.addItems(target, shared)
+    closeShared()
+    showToast({ kind: 'success', message: added > 0 ? `Se agregaron ${pluralize(added, 'ítem', 'ítems')}` : 'Esos ítems ya estaban en la lista' })
+    openList(target)
+  }
+
+  const sharedSheet = shared.length > 0 && !loading && <Suspense fallback={<ScreenLoading />}>
+    <ImportItemsSheet names={shared.map((item) => item.name)} lists={lists} onImport={handleImportShared} onClose={closeShared} />
+  </Suspense>
+
   const recovery = reviewingSync && <Suspense fallback={<ScreenLoading />}>
     <SyncRecoverySheet onClose={() => setReviewingSync(false)} />
   </Suspense>
@@ -356,6 +380,7 @@ export default function Workspace({ user }: { user: User }) {
           <ListDetail
             key={selectedList.id}
             list={selectedList}
+            purchases={history.purchases}
             categories={categories}
             itemMemory={itemMemory}
             productCatalog={catalogMap}
@@ -394,10 +419,12 @@ export default function Workspace({ user }: { user: User }) {
     <>
       <SyncBanner onReview={() => setReviewingSync(true)} />
       {recovery}
+      {sharedSheet}
       <div className={styles.tabContent}>
         <Suspense fallback={<ScreenLoading />}>
         {route.tab === 'lists' ? (
           <Home
+            startCreating={startCreating}
             lists={lists}
             loading={loading}
             productCatalog={catalogMap}

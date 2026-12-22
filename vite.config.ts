@@ -51,6 +51,18 @@ export default defineConfig(({ mode }) => {
     // cambien. Como archivos aparte conservan su nombre con hash y el
     // service worker solo baja las que cambiaron.
     assetsInlineLimit: 0,
+    // Las librerías cambian poco: en archivos aparte, una versión nueva de la
+    // app no obliga a volver a descargarlas.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/ },
+          ],
+        },
+      },
+    },
   },
   plugins: [
     react(),
@@ -70,7 +82,13 @@ export default defineConfig(({ mode }) => {
         lang: 'es',
         categories: ['shopping', 'productivity'],
         display: 'standalone',
+        id: base,
         start_url: base,
+        shortcuts: [
+          { name: 'Nueva lista', url: `${base}#/nueva`, icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] },
+          { name: 'Historial', url: `${base}#/historial`, icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] },
+        ],
+        share_target: { action: base, method: 'GET', params: { title: 'title', text: 'text' } },
         scope: base,
         orientation: 'portrait',
         icons: [

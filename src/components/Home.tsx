@@ -22,6 +22,8 @@ interface HomeProps {
   onDeleteList: (list: ShoppingList) => void
   onToggleTemplate: (list: ShoppingList) => void
   onUseTemplate: (list: ShoppingList) => void
+  /** Abre el panel de lista nueva (acceso directo de la app instalada). */
+  startCreating?: boolean
 }
 
 const NAME_IDEAS = ['Súper semanal', 'Feria', 'Farmacia', 'Asado', 'Cumpleaños', 'Ferretería']
@@ -39,9 +41,10 @@ export function Home({
   onDeleteList,
   onToggleTemplate,
   onUseTemplate,
+  startCreating = false,
 }: HomeProps) {
   const [query, setQuery] = useState('')
-  const [creating, setCreating] = useState(false)
+  const [creating, setCreating] = useState(startCreating)
   const [menuListId, setMenuListId] = useState<string | null>(null)
   const [renamingListId, setRenamingListId] = useState<string | null>(null)
 

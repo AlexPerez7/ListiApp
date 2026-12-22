@@ -6,8 +6,10 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { applyTheme } from './lib/prefs'
 import { initAppUpdate } from './lib/appUpdate'
 import { initErrorLog } from './lib/errorLog'
+import { captureSharedText } from './lib/sharedText'
 
 initErrorLog()
+captureSharedText()
 initAppUpdate()
 applyTheme()
 
