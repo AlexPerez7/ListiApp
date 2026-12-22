@@ -2,6 +2,16 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## 1.10.0 — Modo sin conexión
+
+Sin migraciones de Supabase.
+
+- La copia local de tus datos pasa de `localStorage` a IndexedDB, con mucho más espacio. La copia existente se migra sola al abrir la app. La cola de cambios pendientes sigue en `localStorage`.
+- Si no se puede guardar la copia local, ahora se avisa en vez de fallar en silencio. La app pide además al navegador que no borre sus datos.
+- Si una lectura falla con conexión, se reintenta sola (a los 2, 5 y 15 segundos) en vez de esperar a que recargues.
+- El historial solo descarga las compras nuevas; las ya guardadas en el dispositivo no se vuelven a pedir.
+- Si se vuelve a una versión anterior, la copia local se reconstruye desde el servidor al conectar; la cola no se ve afectada.
+
 ## 1.9.0 — Privacidad
 
 Las dos migraciones de esta versión ya están aplicadas en producción (2026-12-22). La principal es `supabase/migrations/20261222173615_privacy_deletions.sql`. Es idempotente; las pruebas la ejecutan dos veces en PGlite sobre todas las migraciones.

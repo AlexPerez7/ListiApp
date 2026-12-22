@@ -7,13 +7,13 @@
 ## Repositorio
 
 - Rama: `main`, sincronizada con `origin/main`.
-- Último cambio publicado: release 1.9.0 (verificar HEAD con Git).
-- Versión de la app: 1.9.0 (`package.json`).
+- Último cambio publicado: release 1.10.0 (verificar HEAD con Git).
+- Versión de la app: 1.10.0 (`package.json`).
 - [mejoras.md](../../mejoras.md) (lista de propuestas con lo hecho ya marcado) está versionado desde el commit de documentación posterior a `fb3801a`.
 
 ## Entregable activo
 
-Ninguno. La tanda de privacidad (7.3 y 7.4) está publicada en 1.9.0.
+Ninguno. El modo sin conexión (2.2 y 11.4) está publicado en 1.10.0.
 
 ## Último trabajo
 
@@ -35,7 +35,7 @@ Ninguno. La tanda de privacidad (7.3 y 7.4) está publicada en 1.9.0.
 - **Pendientes:**
   - Añadir un archivo `LICENSE`. El repo no tiene ninguno.
   - Confirmar si se mantiene la separación README / CHANGELOG / MAINTENANCE o se vuelve a un único README.
-  - Elegir la siguiente tanda de [mejoras.md](../../mejoras.md). Sin hacer: offline (2.2 y 11.4), producto (7.2 y 7.1) y la APK (7.7, en evaluación), entre otras.
+  - Elegir la siguiente tanda de [mejoras.md](../../mejoras.md). Sin hacer: producto (7.2 y 7.1) y la APK (7.7, en evaluación), entre otras.
 
 ## Pendientes menores de lo ya publicado
 
@@ -62,4 +62,4 @@ Ninguno. La tanda de privacidad (7.3 y 7.4) está publicada en 1.9.0.
 
 ## Siguiente acción
 
-- Esperar instrucciones del usuario.
+- Confirmar a mano la prueba sin conexión en el navegador, si no se hizo. Después, esperar instrucciones.

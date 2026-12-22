@@ -14,7 +14,7 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 2 | Ejecutar CI en ramas y PR, no solo en el push a `main` | CI/CD | Alta | S | ✅ 1.7.0 |
 | 3 | `npm audit fix` (sin `--force`) y actualizar dependencias menores | Dependencias | Alta | S | Parcial 1.7.0 |
 | 4 | Reordenar ítems con una sola petición en vez de N | Rendimiento/sync | Alta | S–M | ✅ 1.7.0 |
-| 5 | Caché local y cola en IndexedDB en vez de `localStorage` | Offline | Alta | L |  |
+| 5 | Caché local y cola en IndexedDB en vez de `localStorage` | Offline | Alta | L | ✅ 1.10.0 |
 | 6 | Sesión caducada: pedir volver a entrar en vez de reintentar sin fin | Sync/UX | Alta | S | ✅ 1.7.0 |
 | 7 | Eliminar cuenta y datos desde Ajustes | Privacidad/legal | Alta | M | ✅ 1.9.0 |
 | 8 | ~~Versionar el bucket de Storage~~ (ya lo está; queda solo evaluar la privacidad) | Backend | Baja | M |  |
@@ -32,7 +32,7 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 20 | Límites de longitud en el servidor para nombres y textos | Backend/seguridad | Alta | S | ✅ 1.7.0 |
 | 21 | Foto de ítem con nombre único por subida (las copias comparten archivo) | Sync/datos | Media | S | ✅ 1.7.0 |
 | 22 | RLS con `(select auth.uid())` para que Postgres no la reevalúe en cada fila | Backend/rendimiento | Media | S | ✅ 1.7.0 |
-| 23 | Historial cargado completo en cada lectura | Rendimiento/offline | Media | M |  |
+| 23 | Historial cargado completo en cada lectura | Rendimiento/offline | Media | M | ✅ 1.10.0 |
 | 24 | Precios ambiguos («1.490» en USD) | UX/datos | Media | S | ✅ 1.8.0 |
 | 25 | Sincronizar las preferencias entre dispositivos | Producto | Baja | M |  |
 | 26 | Tamaños de letra en `rem` | Accesibilidad | Media | S–M | ✅ 1.8.0 |
