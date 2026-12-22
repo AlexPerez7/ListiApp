@@ -16,14 +16,14 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 4 | Reordenar ítems con una sola petición en vez de N | Rendimiento/sync | Alta | S–M | ✅ 1.7.0 |
 | 5 | Caché local y cola en IndexedDB en vez de `localStorage` | Offline | Alta | L |  |
 | 6 | Sesión caducada: pedir volver a entrar en vez de reintentar sin fin | Sync/UX | Alta | S | ✅ 1.7.0 |
-| 7 | Eliminar cuenta y datos desde Ajustes | Privacidad/legal | Alta | M |  |
+| 7 | Eliminar cuenta y datos desde Ajustes | Privacidad/legal | Alta | M | ✅ 1.9.0 |
 | 8 | ~~Versionar el bucket de Storage~~ (ya lo está; queda solo evaluar la privacidad) | Backend | Baja | M |  |
 | 9 | Filtrar Realtime por usuario | Backend | Media | S |  |
 | 10 | Compactar la cola (fusionar cambios sobre la misma fila) | Sync | Media | M | ✅ 1.7.0 |
 | 11 | Pruebas de los hooks de datos y E2E con Playwright | Pruebas | Media | M–L |  |
 | 12 | Listas compartidas (familia/pareja) | Producto | Media | L |  |
 | 13 | Estadísticas de gasto e historial de precios | Producto | Media | M |  |
-| 14 | Borrar compras del historial | Producto | Media | S–M |  |
+| 14 | Borrar compras del historial | Producto | Media | S–M | ✅ 1.9.0 |
 | 15 | Reducir el bundle inicial (417 kB) | Rendimiento | Baja | M |  |
 | 16 | Registro de errores en producción | Observabilidad | Baja | S–M |  |
 | 17 | Endurecer la autenticación en Supabase | Seguridad | Baja | S |  |
@@ -40,6 +40,7 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 28 | Content Security Policy | Seguridad | Baja | S |  |
 | 29 | Moneda por defecto y lista de monedas duplicada en TS y SQL | Mantenibilidad | Baja | S |  |
 | 30 | Pantalla encendida durante la compra (Wake Lock) | Producto | Baja | S | ✅ 1.8.0 |
+| 31 | App Android en formato APK | Producto | Baja | M | En evaluación |
 
 ---
 
@@ -165,6 +166,13 @@ Ajustes no ofrece eliminar la cuenta ni todos los datos. Es una práctica espera
 - ~~Compartir una lista como texto con `navigator.share`~~: **ya existe** (`handleShare` en `ListDetail.tsx`, con copia al portapapeles como alternativa).
 - `share_target` para recibir texto pegado y convertirlo en ítems, una por línea.
 - `screenshots` y `id` en el manifiesto, para mejorar el diálogo de instalación en Android.
+
+### 7.7 App en formato APK — Baja, M (en evaluación)
+Dos caminos, sin reescribir la app:
+- **TWA** (con Bubblewrap o PWABuilder): el APK abre la PWA publicada usando Chrome. Las actualizaciones siguen llegando con cada despliegue y el inicio con Google funciona igual. Para ocultar la barra del navegador hay que publicar `/.well-known/assetlinks.json` en la raíz del dominio (repositorio `AlexPerez7.github.io`). Es el camino más corto.
+- **Capacitor**: empaqueta la app dentro del APK y da acceso a funciones nativas. Exige adaptar el inicio con Google (no funciona dentro de un WebView) y publicar un APK por cada versión.
+
+Antes de decidir: si es solo para instalar a mano o para Google Play. Play exige cuenta de desarrollador, política de privacidad y una forma de pedir la eliminación de la cuenta también desde la web (se apoya en 7.4). La clave de firma debe guardarse fuera del repositorio.
 
 ### 7.6 Otras ideas — Baja
 - Agregar varios ítems de una vez pegando texto con una línea por ítem.

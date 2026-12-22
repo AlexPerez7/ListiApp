@@ -2,6 +2,14 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## 1.9.0 — Privacidad
+
+Las dos migraciones de esta versión ya están aplicadas en producción (2026-12-22). La principal es `supabase/migrations/20261222173615_privacy_deletions.sql`. Es idempotente; las pruebas la ejecutan dos veces en PGlite sobre todas las migraciones.
+
+- Corregido: no se podía borrar una categoría usada en una compra finalizada. Requiere `supabase/migrations/20261222181033_archived_items_category_delete.sql` (ya aplicada en producción).
+- Desde el detalle de una compra del historial se puede eliminar. Se borra también la lista archivada que le dio origen. El contenido de las compras sigue siendo inmutable.
+- Ajustes → «Eliminar cuenta» borra las fotos de Storage y luego, con la función `delete_account`, el usuario y todos sus datos. Pide escribir ELIMINAR y requiere conexión.
+
 ## 1.8.0 — Accesibilidad y compra
 
 - Sin migraciones de Supabase.

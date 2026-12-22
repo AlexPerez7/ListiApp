@@ -31,13 +31,13 @@ y te ayuda a controlar cuánto gastas en cada compra.
 | 📝 **Listas y plantillas** | Crea, duplica, comparte como texto y guarda listas como plantillas para reutilizarlas. |
 | ⚡ **Carga rápida** | Sugerencias de tus compras frecuentes y del catálogo, categoría recordada por producto y sin duplicados. |
 | 💰 **Precios y presupuesto** | Cantidades con unidades (kg, g, litros, ml), precio por unidad o total, subtotales automáticos y aviso si te pasas del presupuesto. |
-| 🧾 **Historial de compras** | «Finalizar compra» guarda una copia inmutable con precios y moneda; «Repetir compra» la convierte en una lista nueva. |
+| 🧾 **Historial de compras** | «Finalizar compra» guarda una copia inmutable con precios y moneda; «Repetir compra» la convierte en una lista nueva. Puedes eliminar las que no quieras conservar. |
 | 🗂️ **Por pasillo** | Categorías que agrupan los ítems y se ordenan arrastrando, según tu recorrido por el súper. |
 | 🖼️ **Imágenes automáticas** | Un catálogo con más de 70 fotos de productos asigna una imagen a cada ítem según su nombre (o usa tu propia foto). |
 | 📶 **Sin conexión** | Todo se guarda en el dispositivo; los cambios hechos offline se envían solos al reconectar, sin perder nada. |
 | 🔄 **Sincronizada** | Tus listas al día en todos tus dispositivos, en tiempo real. |
 | 🌗 **Claro y oscuro** | Tema automático, claro u oscuro, y elección de moneda. |
-| 💾 **Tus datos son tuyos** | Exporta e importa un respaldo completo en JSON, fotos incluidas. |
+| 💾 **Tus datos son tuyos** | Exporta e importa un respaldo completo en JSON, fotos incluidas. Si quieres irte, puedes eliminar tu cuenta y todos sus datos desde Ajustes. |
 
 ## 📱 Capturas
 
