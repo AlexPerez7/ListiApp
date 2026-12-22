@@ -40,5 +40,9 @@ export function usePurchaseHistory(userId: string) {
       })
     }
   }
-  return { purchases, loading, addPreview, importPurchases }
+  function deletePurchase(purchase: Purchase) {
+    setData((previous) => previous.filter((row) => row.id !== purchase.id))
+    enqueue(`eliminar la compra «${purchase.name}»`, { kind: 'delete', table: 'purchase_history', match: { id: purchase.id } })
+  }
+  return { purchases, loading, addPreview, importPurchases, deletePurchase }
 }

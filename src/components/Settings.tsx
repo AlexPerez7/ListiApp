@@ -1,4 +1,4 @@
-import { useRef, useSyncExternalStore, type ChangeEvent } from 'react'
+import { useRef, useState, useSyncExternalStore, type ChangeEvent } from 'react'
 import { getFailedCount, subscribeOutbox } from '../lib/outbox'
 import { CURRENCIES, setCurrency, setTheme, usePrefs, type ThemePref } from '../lib/prefs'
 import { pluralize } from '../lib/format'
@@ -6,6 +6,7 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus'
 import { usePendingSync } from '../hooks/usePendingSync'
 import { checkForUpdate, installUpdate, useUpdateStatus } from '../lib/appUpdate'
 import { Icon } from './Icon'
+import { DeleteAccountSheet } from './DeleteAccountSheet'
 import styles from './Settings.module.css'
 
 interface SettingsProps {
@@ -15,6 +16,7 @@ interface SettingsProps {
   onExport: () => void
   onImport: (file: File) => void
   onSignOut: () => void
+  onDeleteAccount: () => Promise<void>
   onReviewSync: () => void
 }
 
@@ -24,7 +26,8 @@ const THEMES: { value: ThemePref; label: string }[] = [
   { value: 'dark', label: 'Oscuro' },
 ]
 
-export function Settings({ email, backupBusy, backupStatus, onExport, onImport, onSignOut, onReviewSync }: SettingsProps) {
+export function Settings({ email, backupBusy, backupStatus, onExport, onImport, onSignOut, onDeleteAccount, onReviewSync }: SettingsProps) {
+  const [deletingAccount, setDeletingAccount] = useState(false)
   const { theme, currency } = usePrefs()
   const online = useOnlineStatus()
   const pending = usePendingSync()
@@ -169,8 +172,14 @@ export function Settings({ email, backupBusy, backupStatus, onExport, onImport, 
             <Icon name="logout" size={20} />
             <span className={styles.rowLabel}>Cerrar sesión</span>
           </button>
+          <button type="button" className={`${styles.row} ${styles.rowDanger}`} disabled={backupBusy} onClick={() => setDeletingAccount(true)}>
+            <Icon name="trash" size={20} />
+            <span className={styles.rowLabel}>Eliminar cuenta<small>Borra tu cuenta y todos tus datos</small></span>
+          </button>
         </div>
       </section>
+
+      {deletingAccount && <DeleteAccountSheet onDelete={onDeleteAccount} onClose={() => setDeletingAccount(false)} />}
 
       <p className={styles.version}>ListiApp v{__APP_VERSION__}</p>
     </div>

@@ -9,7 +9,7 @@ import { SkeletonList } from './Skeleton'
 import styles from './History.module.css'
 
 const date = (value: number) => new Date(value).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' })
-export function History({ purchases, loading, onRepeat }: { purchases: Purchase[]; loading: boolean; onRepeat: (purchase: Purchase) => void }) {
+export function History({ purchases, loading, onRepeat, onDelete }: { purchases: Purchase[]; loading: boolean; onRepeat: (purchase: Purchase) => void; onDelete: (purchase: Purchase) => void }) {
   const [query, setQuery] = useState('')
   const [visible, setVisible] = useState(10)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -39,6 +39,7 @@ export function History({ purchases, loading, onRepeat }: { purchases: Purchase[
         <p>Repetir crea una lista con los productos comprados y sus cantidades. Los precios y el presupuesto quedan vacíos para actualizarlos.</p>
         {selected.pending && <p role="status">Espera a que esta compra se sincronice para repetirla.</p>}
         <button type="button" className="btn btn-primary" disabled={selected.pending} onClick={() => { onRepeat(selected); setSelectedId(null) }}><Icon name="duplicate" size={18} />Repetir compra</button>
+        <button type="button" className="btn btn-danger-soft" disabled={selected.pending} onClick={() => onDelete(selected)}><Icon name="trash" size={18} />Eliminar compra</button>
       </div>
     </BottomSheet>}
   </div>

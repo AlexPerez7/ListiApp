@@ -16,7 +16,8 @@ import { embedBackupImages, restoreBackupImages } from './lib/backupImages'
 import { readAllPages } from './lib/pagination'
 import { CURRENCIES, setCurrency, setTheme, usePrefs } from './lib/prefs'
 import { clearCache } from './lib/cache'
-import { enqueue, isFinishQueued, getFailedCount, getOutboxUser, getOutboxVersion, getPendingCount, onOutboxError, saveOutbox, whenOutboxIdle } from './lib/outbox'
+import { deleteAccount } from './lib/account'
+import { clearOutbox, enqueue, isFinishQueued, getFailedCount, getOutboxUser, getOutboxVersion, getPendingCount, onOutboxError, saveOutbox, whenOutboxIdle } from './lib/outbox'
 import { showToast } from './lib/toast'
 import { confirmDialog } from './lib/confirm'
 import { pluralize } from './lib/format'
@@ -24,7 +25,7 @@ import { TabBar } from './components/TabBar'
 import { ToastHost } from './components/Overlays'
 import { SyncBanner } from './components/SyncBanner'
 import { SkeletonList } from './components/Skeleton'
-import type { Item, ShoppingList } from './types'
+import type { Item, Purchase, ShoppingList } from './types'
 import styles from './App.module.css'
 
 import { ScreenLoading } from './components/ScreenLoading'
@@ -102,6 +103,15 @@ export default function Workspace({ user }: { user: User }) {
     } })
     setTab('history')
     showToast({ message: 'Compra guardada en este dispositivo. Se confirmará al sincronizar.' })
+  }
+
+  async function handleDeletePurchase(purchase: Purchase) {
+    const confirmed = await confirmDialog({
+      title: `¿Eliminar la compra «${purchase.name}»?`,
+      message: 'Se borrará de tu historial para siempre.',
+    })
+    if (!confirmed || !activeRef.current || getOutboxUser() !== userId) return
+    history.deletePurchase(purchase)
   }
 
   function handleDeleteItem(list: ShoppingList, item: Item) {
@@ -317,6 +327,19 @@ export default function Workspace({ user }: { user: User }) {
     if (!keepCache) clearCache(userId)
   }
 
+  async function handleDeleteAccount() {
+    try {
+      await deleteAccount(userId)
+    } catch (err) {
+      showToast({ kind: 'error', message: err instanceof Error ? err.message : 'No se pudo eliminar la cuenta.' })
+      return
+    }
+    // La cuenta ya no existe: no queda nada que sincronizar ni conservar acá.
+    clearOutbox(userId)
+    await supabase.auth.signOut({ scope: 'local' })
+    clearCache(userId)
+  }
+
   const recovery = reviewingSync && <Suspense fallback={<ScreenLoading />}>
     <SyncRecoverySheet onClose={() => setReviewingSync(false)} />
   </Suspense>
@@ -385,7 +408,7 @@ export default function Workspace({ user }: { user: User }) {
             onUseTemplate={handleUseTemplate}
           />
         ) : route.tab === 'history' ? (
-          <History purchases={history.purchases} loading={history.loading} onRepeat={(purchase) => openList(shopping.repeatPurchase(purchase, categories))} />
+          <History purchases={history.purchases} loading={history.loading} onRepeat={(purchase) => openList(shopping.repeatPurchase(purchase, categories))} onDelete={(purchase) => void handleDeletePurchase(purchase)} />
         ) : route.tab === 'categories' ? (
           <Categories
             categories={categories}
@@ -415,6 +438,7 @@ export default function Workspace({ user }: { user: User }) {
             backupStatus={backupStatus}
             onImport={(file) => void handleImport(file)}
             onSignOut={() => void handleSignOut()}
+            onDeleteAccount={handleDeleteAccount}
             onReviewSync={() => setReviewingSync(true)}
           />
         )}
