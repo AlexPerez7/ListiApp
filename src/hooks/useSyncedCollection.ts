@@ -9,6 +9,8 @@ export type RealtimePayload = RealtimePostgresChangesPayload<DbRow>
 
 interface RealtimeSource<T> {
   table: string
+  /** La tabla tiene `user_id`: Realtime solo envía los cambios de esta cuenta. */
+  byUser?: boolean
   apply: (prev: T[], payload: RealtimePayload) => T[]
 }
 
@@ -108,22 +110,29 @@ export function useSyncedCollection<T>(options: Options<T>) {
       if (activeRef.current) setLoading(false)
     })
 
-    let channel = supabase.channel(`sync-${name}`)
+    let channel = supabase.channel(`sync-${name}-${userId}`)
     for (const source of optionsRef.current.realtime) {
-      channel = channel.on<DbRow>(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: source.table },
-        (payload) => {
-          if (getOutboxUser() !== userId) return
-          // Con cambios propios en vuelo, el eco del servidor puede llegar
-          // desordenado y revertir lo que se ve: lo saltamos y releemos al terminar.
-          if (getPendingCount() > 0) {
-            missedEventsRef.current = true
-            return
-          }
-          setData((prev) => source.apply(prev, payload))
-        },
-      )
+      const receive = (payload: RealtimePayload) => {
+        if (getOutboxUser() !== userId) return
+        // Con cambios propios en vuelo, el eco del servidor puede llegar
+        // desordenado y revertir lo que se ve: lo saltamos y releemos al terminar.
+        if (getPendingCount() > 0) {
+          missedEventsRef.current = true
+          return
+        }
+        setData((prev) => source.apply(prev, payload))
+      }
+      const target = { schema: 'public', table: source.table }
+      if (source.byUser) {
+        const filter = `user_id=eq.${userId}`
+        // Los borrados no admiten filtro en Realtime: van aparte, sin él.
+        channel = channel
+          .on<DbRow>('postgres_changes', { ...target, event: 'INSERT', filter }, receive)
+          .on<DbRow>('postgres_changes', { ...target, event: 'UPDATE', filter }, receive)
+          .on<DbRow>('postgres_changes', { ...target, event: 'DELETE' }, receive)
+      } else {
+        channel = channel.on<DbRow>('postgres_changes', { ...target, event: '*' }, receive)
+      }
     }
     channel.subscribe()
 

@@ -51,11 +51,11 @@ export function ResetPassword({ onDone }: ResetPasswordProps) {
             <input
               className="input"
               type="password"
-              placeholder="Mínimo 6 caracteres"
+              placeholder="Mínimo 8 caracteres"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
-              minLength={6}
+              minLength={8}
               required
               autoFocus
             />
@@ -68,7 +68,7 @@ export function ResetPassword({ onDone }: ResetPasswordProps) {
               value={repeat}
               onChange={(e) => setRepeat(e.target.value)}
               autoComplete="new-password"
-              minLength={6}
+              minLength={8}
               required
             />
           </label>

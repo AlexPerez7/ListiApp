@@ -56,7 +56,7 @@ function applyChange(prev: ProductCatalogEntry[], payload: RealtimePayload): Pro
   return sortEntries(exists ? prev.map((entry) => (entry.id === mapped.id ? mapped : entry)) : [...prev, mapped])
 }
 
-const REALTIME = [{ table: 'product_catalog', apply: applyChange }]
+const REALTIME = [{ table: 'product_catalog', byUser: true, apply: applyChange }]
 
 export function useProductCatalog(userId: string) {
   const { data: catalog, setData: setCatalog, loading } = useSyncedCollection<ProductCatalogEntry>({

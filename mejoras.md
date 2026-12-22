@@ -17,16 +17,16 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 5 | Caché local y cola en IndexedDB en vez de `localStorage` | Offline | Alta | L | ✅ 1.10.0 |
 | 6 | Sesión caducada: pedir volver a entrar en vez de reintentar sin fin | Sync/UX | Alta | S | ✅ 1.7.0 |
 | 7 | Eliminar cuenta y datos desde Ajustes | Privacidad/legal | Alta | M | ✅ 1.9.0 |
-| 8 | ~~Versionar el bucket de Storage~~ (ya lo está; queda solo evaluar la privacidad) | Backend | Baja | M |  |
-| 9 | Filtrar Realtime por usuario | Backend | Media | S |  |
+| 8 | ~~Versionar el bucket de Storage~~ (ya lo está; queda solo evaluar la privacidad) | Backend | Baja | M | Evaluado: se mantiene público (ver MAINTENANCE) |
+| 9 | Filtrar Realtime por usuario | Backend | Media | S | ✅ 1.11.0 |
 | 10 | Compactar la cola (fusionar cambios sobre la misma fila) | Sync | Media | M | ✅ 1.7.0 |
 | 11 | Pruebas de los hooks de datos y E2E con Playwright | Pruebas | Media | M–L |  |
 | 12 | Listas compartidas (familia/pareja) | Producto | Media | L |  |
 | 13 | Estadísticas de gasto e historial de precios | Producto | Media | M |  |
 | 14 | Borrar compras del historial | Producto | Media | S–M | ✅ 1.9.0 |
 | 15 | Reducir el bundle inicial (417 kB) | Rendimiento | Baja | M |  |
-| 16 | Registro de errores en producción | Observabilidad | Baja | S–M |  |
-| 17 | Endurecer la autenticación en Supabase | Seguridad | Baja | S |  |
+| 16 | Registro de errores en producción | Observabilidad | Baja | S–M | ✅ 1.11.0 |
+| 17 | Endurecer la autenticación en Supabase | Seguridad | Baja | S | App hecha (1.11.0); falta el panel |
 | 18 | Añadir `LICENSE` (pendiente en el checkpoint) | Repo | Baja | S | ✅ 1.10.1 (MIT) |
 | 19 | Funciones PWA: accesos directos, Web Share Target | Producto | Baja | M |  |
 | 20 | Límites de longitud en el servidor para nombres y textos | Backend/seguridad | Alta | S | ✅ 1.7.0 |
@@ -34,7 +34,7 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 22 | RLS con `(select auth.uid())` para que Postgres no la reevalúe en cada fila | Backend/rendimiento | Media | S | ✅ 1.7.0 |
 | 23 | Historial cargado completo en cada lectura | Rendimiento/offline | Media | M | ✅ 1.10.0 |
 | 24 | Precios ambiguos («1.490» en USD) | UX/datos | Media | S | ✅ 1.8.0 |
-| 25 | Sincronizar las preferencias entre dispositivos | Producto | Baja | M |  |
+| 25 | Sincronizar las preferencias entre dispositivos | Producto | Baja | M | ✅ 1.11.0 |
 | 26 | Tamaños de letra en `rem` | Accesibilidad | Media | S–M | ✅ 1.8.0 |
 | 27 | Anuncios de drag & drop en español | Accesibilidad | Media | S | ✅ 1.8.0 |
 | 28 | Content Security Policy | Seguridad | Baja | S | ✅ 1.10.1 |

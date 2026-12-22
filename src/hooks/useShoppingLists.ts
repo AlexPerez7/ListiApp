@@ -173,7 +173,7 @@ function applyItemChange(prev: ShoppingList[], payload: RealtimePayload): Shoppi
 }
 
 const REALTIME = [
-  { table: 'lists', apply: applyListChange },
+  { table: 'lists', byUser: true, apply: applyListChange },
   { table: 'items', apply: applyItemChange },
 ]
 

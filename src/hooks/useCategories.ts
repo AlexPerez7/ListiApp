@@ -46,7 +46,7 @@ function applyChange(prev: Category[], payload: RealtimePayload): Category[] {
   return next.sort(byPosition)
 }
 
-const REALTIME = [{ table: 'categories', apply: applyChange }]
+const REALTIME = [{ table: 'categories', byUser: true, apply: applyChange }]
 
 export function useCategories(userId: string) {
   const { data: categories, setData: setCategories, loading } = useSyncedCollection<Category>({

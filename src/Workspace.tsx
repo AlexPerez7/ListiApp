@@ -16,6 +16,7 @@ import { embedBackupImages, restoreBackupImages } from './lib/backupImages'
 import { readAllPages } from './lib/pagination'
 import { CURRENCIES, setCurrency, setTheme, usePrefs } from './lib/prefs'
 import { clearCache } from './lib/cache'
+import { startPrefsSync } from './lib/prefsSync'
 import { deleteAccount } from './lib/account'
 import { clearOutbox, enqueue, isFinishQueued, getFailedCount, getOutboxUser, getOutboxVersion, getPendingCount, onOutboxError, saveOutbox, whenOutboxIdle } from './lib/outbox'
 import { showToast } from './lib/toast'
@@ -46,6 +47,7 @@ export default function Workspace({ user }: { user: User }) {
     activeRef.current = true
     return () => { activeRef.current = false }
   }, [])
+  useEffect(() => startPrefsSync(userId), [userId])
   const [backupBusy, setBackupBusy] = useState(false)
   const [backupStatus, setBackupStatus] = useState('')
   const [reviewingSync, setReviewingSync] = useState(false)

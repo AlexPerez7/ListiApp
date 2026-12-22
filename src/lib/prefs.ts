@@ -100,11 +100,15 @@ export function setCurrency(currency: string) {
   update({ ...prefs, currency })
 }
 
-function subscribe(listener: () => void): () => void {
+export function getPrefs(): Prefs {
+  return prefs
+}
+
+export function subscribePrefs(listener: () => void): () => void {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
 
 export function usePrefs(): Prefs {
-  return useSyncExternalStore(subscribe, () => prefs)
+  return useSyncExternalStore(subscribePrefs, getPrefs)
 }

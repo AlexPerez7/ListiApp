@@ -46,3 +46,11 @@ node scripts/generate-icons.mjs
 ## Capturas del README
 
 Las imágenes de [`docs/screenshots/`](screenshots/) se tomaron del servidor de desarrollo con datos de demostración ficticios (sin conexión a ningún proyecto de Supabase real), en un viewport de 390 × 844.
+
+## Cuenta, errores y fotos
+
+- **Preferencias:** `user_prefs` guarda tema y moneda; los cambios pasan por la cola (`src/lib/prefsSync.ts`).
+- **Errores:** `client_errors` es la excepción a la regla de la cola: es telemetría, no datos de la persona, y si no se puede enviar se descarta. Consulta: `select created_at, version, message, stack from client_errors order by created_at desc limit 50`.
+- **Realtime:** en las tablas con `user_id` se filtran altas y cambios; los borrados no admiten filtro y `items` no tiene `user_id` (lo limita RLS).
+- **Fotos:** el bucket `item-images` es público a propósito. Las rutas llevan identificadores aleatorios y un bucket privado con URL firmadas rompería las URL guardadas y el uso sin conexión. Quien tenga el enlace exacto puede ver la foto.
+- **Autenticación (panel de Supabase, no en el repositorio):** longitud mínima 8, confirmación de correo activada y, si el plan lo permite, protección contra contraseñas filtradas. No uses `supabase config push`: `config.toml` es la configuración local.

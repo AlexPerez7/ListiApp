@@ -7,13 +7,13 @@
 ## Repositorio
 
 - Rama: `main`, sincronizada con `origin/main`.
-- Último cambio publicado: release 1.10.0 (verificar HEAD con Git).
-- Versión de la app: 1.10.0 (`package.json`).
+- Último cambio publicado: release 1.11.0 (verificar HEAD con Git).
+- Versión de la app: 1.11.0 (`package.json`).
 - [mejoras.md](../../mejoras.md) (lista de propuestas con lo hecho ya marcado) está versionado desde el commit de documentación posterior a `fb3801a`.
 
 ## Entregable activo
 
-Ninguno. El modo sin conexión (2.2 y 11.4) está publicado en 1.10.0.
+Quedan las tandas 3 (13, 19, 15), 4 (12: listas compartidas por lista, con enlace) y 5 (11: pruebas de hooks y E2E). Publicadas la 1.10.1 y la 1.11.0. APK descartada: se sigue con la PWA.
 
 ## Último trabajo
 
@@ -33,9 +33,9 @@ Ninguno. El modo sin conexión (2.2 y 11.4) está publicado en 1.10.0.
 
 - **Aprobadas por el usuario:** las tandas 1 a 4 y sus dos versiones, con push a `main` y migraciones aplicadas en producción cada vez que lo autorizó.
 - **Pendientes:**
-  - Añadir un archivo `LICENSE`. El repo no tiene ninguno.
+  - Ajustar la autenticación en el panel de Supabase (longitud mínima 8, confirmación de correo).
   - Confirmar si se mantiene la separación README / CHANGELOG / MAINTENANCE o se vuelve a un único README.
-  - Elegir la siguiente tanda de [mejoras.md](../../mejoras.md). Sin hacer: producto (7.2 y 7.1) y la APK (7.7, en evaluación), entre otras.
+  - El usuario pidió hacer los puntos abiertos de [mejoras.md](../../mejoras.md) por tandas, con OK antes de cada publicación.
 
 ## Pendientes menores de lo ya publicado
 
@@ -62,4 +62,4 @@ Ninguno. El modo sin conexión (2.2 y 11.4) está publicado en 1.10.0.
 
 ## Siguiente acción
 
-- Confirmar a mano la prueba sin conexión en el navegador, si no se hizo. Después, esperar instrucciones.
+- Preparar la tanda 3.

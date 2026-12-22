@@ -2,6 +2,15 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## 1.11.0 — Cuenta y observabilidad
+
+La migración `supabase/migrations/20261222200301_user_prefs_and_error_log.sql` ya está aplicada en producción.
+
+- El tema y la moneda se guardan en la cuenta y se comparten entre dispositivos.
+- Los errores de la app se registran en la tabla `client_errors` (sin correos, identificadores ni tokens; máximo 50 por persona al día, 30 días). Se consultan desde el panel de Supabase.
+- Las cuentas y contraseñas nuevas requieren 8 caracteres. Las existentes siguen entrando igual.
+- Realtime solo pide los cambios de tu cuenta.
+
 ## 1.10.1 — Mantenimiento
 
 Sin migraciones de Supabase.

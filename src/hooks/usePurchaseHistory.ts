@@ -43,7 +43,7 @@ export async function fetchPurchaseHistory(known: Purchase[] = []): Promise<Purc
     return sort(await readHistory(known))
   } catch (error) { console.error('No se pudo cargar el historial:', error); return null }
 }
-const REALTIME = [{ table: 'purchase_history', apply: (previous: Purchase[], payload: RealtimePayload) => {
+const REALTIME = [{ table: 'purchase_history', byUser: true, apply: (previous: Purchase[], payload: RealtimePayload) => {
   if (payload.eventType === 'DELETE') return previous.filter((entry) => entry.id !== payload.old.id)
   const row = mapPurchase(payload.new as unknown as DbPurchase)
   return sort([row, ...previous.filter((entry) => entry.id !== row.id)])

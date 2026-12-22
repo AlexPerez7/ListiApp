@@ -115,11 +115,12 @@ export function Auth() {
                 <input
                   className="input"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder={mode === 'signup' ? 'Mínimo 6 caracteres' : 'Tu contraseña'}
+                  placeholder={mode === 'signup' ? 'Mínimo 8 caracteres' : 'Tu contraseña'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                  minLength={6}
+                  // Al entrar no se exige: hay cuentas anteriores con contraseñas más cortas.
+                  minLength={mode === 'signup' ? 8 : undefined}
                   required
                 />
                 <button

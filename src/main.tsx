@@ -5,7 +5,9 @@ import App from './App.tsx'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { applyTheme } from './lib/prefs'
 import { initAppUpdate } from './lib/appUpdate'
+import { initErrorLog } from './lib/errorLog'
 
+initErrorLog()
 initAppUpdate()
 applyTheme()
 
