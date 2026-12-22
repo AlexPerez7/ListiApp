@@ -324,7 +324,7 @@ export default function Workspace({ user }: { user: User }) {
     setTab('lists')
     const { error } = await supabase.auth.signOut()
     if (error) { showToast({ kind: 'error', message: 'No se pudo cerrar sesión. Intenta de nuevo.' }); return }
-    if (!keepCache) clearCache(userId)
+    if (!keepCache) await clearCache(userId)
   }
 
   async function handleDeleteAccount() {
@@ -337,7 +337,7 @@ export default function Workspace({ user }: { user: User }) {
     // La cuenta ya no existe: no queda nada que sincronizar ni conservar acá.
     clearOutbox(userId)
     await supabase.auth.signOut({ scope: 'local' })
-    clearCache(userId)
+    await clearCache(userId)
   }
 
   const recovery = reviewingSync && <Suspense fallback={<ScreenLoading />}>

@@ -24,6 +24,9 @@ interface Options<T> {
 }
 
 const REFRESH_THROTTLE_MS = 15000
+// Esperas antes de repetir una lectura fallida (p. ej. un rechazo pasajero del
+// servidor). Agotadas, se vuelve a intentar al reconectar o al volver a la app.
+const RETRY_DELAYS_MS = [2000, 5000, 15000]
 
 // Colección sincronizada con Supabase: abre con la copia local, se actualiza
 // desde el servidor y por Realtime, y se vuelve a leer al recuperar la
@@ -44,6 +47,9 @@ export function useSyncedCollection<T>(options: Options<T>) {
   const missedEventsRef = useRef(false)
   const lastFetchRef = useRef(0)
   const activeRef = useRef(true)
+  const retriesRef = useRef(0)
+  const retryTimerRef = useRef<number | undefined>(undefined)
+  const refetchRef = useRef<() => Promise<void>>(undefined)
 
   useEffect(() => {
     writeCache(userId, name, data)
@@ -57,7 +63,17 @@ export function useSyncedCollection<T>(options: Options<T>) {
       if (!activeRef.current || getOutboxUser() !== userId) return
       const versionAtStart = getOutboxVersion()
       let rows = await optionsRef.current.fetchAll()
-      if (!activeRef.current || getOutboxUser() !== userId || rows === null) return
+      if (!activeRef.current || getOutboxUser() !== userId) return
+      if (rows === null) {
+        // Sin conexión no se insiste: el evento `online` ya vuelve a leer.
+        const delay = navigator.onLine ? RETRY_DELAYS_MS[retriesRef.current] : undefined
+        if (delay !== undefined) {
+          retriesRef.current++
+          window.clearTimeout(retryTimerRef.current)
+          retryTimerRef.current = window.setTimeout(() => void refetchRef.current?.(), delay)
+        }
+        return
+      }
       // Hubo cambios locales mientras leíamos: esta lectura ya está obsoleta.
       if (versionAtStart !== getOutboxVersion() || getPendingCount() > 0) continue
 
@@ -69,6 +85,8 @@ export function useSyncedCollection<T>(options: Options<T>) {
         }
       }
       missedEventsRef.current = false
+      retriesRef.current = 0
+      window.clearTimeout(retryTimerRef.current)
       lastFetchRef.current = Date.now()
       setData(rows)
       return
@@ -85,6 +103,7 @@ export function useSyncedCollection<T>(options: Options<T>) {
 
   useEffect(() => {
     activeRef.current = true
+    refetchRef.current = refetch
     void refetch().finally(() => {
       if (activeRef.current) setLoading(false)
     })
@@ -111,6 +130,7 @@ export function useSyncedCollection<T>(options: Options<T>) {
     let debounce: number | undefined
     const refetchSoon = () => {
       window.clearTimeout(debounce)
+      retriesRef.current = 0
       debounce = window.setTimeout(() => void refetch(), 400)
     }
 
@@ -131,6 +151,7 @@ export function useSyncedCollection<T>(options: Options<T>) {
     return () => {
       activeRef.current = false
       window.clearTimeout(debounce)
+      window.clearTimeout(retryTimerRef.current)
       unsubscribeOutbox()
       unsubscribeErrors()
       unsubscribeRecovery()

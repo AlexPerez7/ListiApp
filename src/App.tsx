@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { isSupabaseConfigured, supabase } from './lib/supabaseClient'
 import { setOutboxUser } from './lib/outbox'
+import { preloadCache } from './lib/cache'
 import { ConfirmHost } from './components/Overlays'
 import { Logo } from './components/Logo'
 import { ScreenLoading } from './components/ScreenLoading'
@@ -15,6 +16,8 @@ function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [sessionLoading, setSessionLoading] = useState(true)
   const [passwordRecovery, setPasswordRecovery] = useState(false)
+  const [cacheUser, setCacheUser] = useState<string | null>(null)
+  const userId = session?.user.id ?? null
 
   useEffect(() => {
     if (!isSupabaseConfigured) return
@@ -39,15 +42,23 @@ function App() {
     return () => listener.subscription.unsubscribe()
   }, [])
 
+  // La copia local se carga antes de abrir el espacio de trabajo.
+  useEffect(() => {
+    if (!userId) return
+    let active = true
+    void preloadCache(userId).then(() => { if (active) setCacheUser(userId) })
+    return () => { active = false; setCacheUser(null) }
+  }, [userId])
+
   if (!isSupabaseConfigured) return <SetupNotice />
 
-  if (sessionLoading) {
-    return (
-      <div className={styles.splash}>
-        <Logo size={72} className={styles.splashLogo} />
-      </div>
-    )
-  }
+  const splash = (
+    <div className={styles.splash}>
+      <Logo size={72} className={styles.splashLogo} />
+    </div>
+  )
+
+  if (sessionLoading) return splash
 
   if (passwordRecovery) {
     return <Suspense fallback={<ScreenLoading />}><ResetPassword onDone={() => setPasswordRecovery(false)} /></Suspense>
@@ -56,6 +67,8 @@ function App() {
   if (!session) {
     return <Suspense fallback={<ScreenLoading />}><Auth /></Suspense>
   }
+
+  if (cacheUser !== session.user.id) return splash
 
   return (
     <>

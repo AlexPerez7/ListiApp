@@ -90,6 +90,27 @@ describe('ciclo de sincronización', () => {
       await act(async () => otherRoot.unmount())
     }
   })
+  it('repite una lectura fallida y deja de insistir tras varios intentos', async () => {
+    vi.useFakeTimers()
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
+    outbox.setOutboxUser('u1')
+    let failures = 2
+    const fetchAll = vi.fn(async () => failures-- > 0 ? null : [{ id: 'p', name: 'Catálogo' }])
+    function Failing({ name }: { name: string }) {
+      const { data } = useSyncedCollection({ userId: 'u1', name, fetchAll, realtime: [] })
+      return <div>{data.map((row) => row.name).join(',')}</div>
+    }
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
+    await act(async () => root!.render(<Failing key="a" name="retry-ok" />))
+    expect(host.textContent).toBe('')
+    await act(async () => vi.advanceTimersByTimeAsync(7000))
+    expect(host.textContent).toBe('Catálogo')
+    expect(fetchAll).toHaveBeenCalledTimes(3)
+    failures = 100; fetchAll.mockClear()
+    await act(async () => root!.render(<Failing key="b" name="retry-fail" />))
+    await act(async () => vi.advanceTimersByTimeAsync(60000))
+    expect(fetchAll).toHaveBeenCalledTimes(4)
+  })
   it('conserva una lista offline al reabrir y la envía al reconectar', async () => {
     db.rows = []; db.writes = 0; localStorage.clear()
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
