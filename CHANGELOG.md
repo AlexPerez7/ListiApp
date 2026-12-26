@@ -2,6 +2,12 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## 1.14.1 — El aviso de app nueva se puede cerrar
+
+Sin migraciones de Supabase.
+
+- Al tocar «Descargar» o cerrar la franja de app nueva para Android, no vuelve a aparecer para esa versión. La descarga sigue disponible en Ajustes.
+
 ## 1.14.0 — Aviso de app para Android nueva
 
 Sin migraciones de Supabase. Publica primero la web y después el APK 1.0.2.

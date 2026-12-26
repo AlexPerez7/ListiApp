@@ -84,4 +84,11 @@ test('la app para Android avisa cuando hay un APK más nuevo', async ({ page }) 
   await expect(page.getByText('Nueva app para Android (v1.0.3)')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Descargar' })).toHaveAttribute('href', /listiapp\.apk$/)
   expect(new URL(page.url()).search).toBe('')
+
+  // Cerrado el aviso no vuelve al recargar, pero Ajustes sigue ofreciendo la descarga.
+  await page.getByRole('button', { name: 'Ahora no' }).click()
+  await page.reload()
+  await page.getByRole('button', { name: 'Ajustes' }).click()
+  await expect(page.getByText('Versión 1.0.3: descárgala')).toBeVisible()
+  await expect(page.getByText('Nueva app para Android (v1.0.3)')).toHaveCount(0)
 })

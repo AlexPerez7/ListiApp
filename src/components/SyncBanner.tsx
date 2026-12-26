@@ -4,7 +4,7 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus'
 import { usePendingSync } from '../hooks/usePendingSync'
 import { pluralize } from '../lib/format'
 import { installUpdate, useUpdateStatus } from '../lib/appUpdate'
-import { useApkUpdate } from '../lib/apkUpdate'
+import { dismissApkNotice, useApkNotice } from '../lib/apkUpdate'
 import { ANDROID_APK_URL } from '../lib/widgetLink'
 import { Icon } from './Icon'
 import styles from '../App.module.css'
@@ -22,7 +22,7 @@ export function SyncBanner({ onReview }: { onReview: () => void }) {
   const [slow, setSlow] = useState(false)
   const updateAvailable = useUpdateStatus() === 'available'
   const [updateDismissed, setUpdateDismissed] = useState(false)
-  const apkVersion = useApkUpdate()
+  const apkVersion = useApkNotice()
   const hasPending = pending > 0
 
   useEffect(() => {
@@ -40,11 +40,13 @@ export function SyncBanner({ onReview }: { onReview: () => void }) {
       <span>{updateAvailable ? 'Nueva versión disponible' : `Nueva app para Android (v${apkVersion})`}</span>
       {updateAvailable
         ? <button type="button" className={styles.updateButton} onClick={installUpdate}>Actualizar</button>
-        : <a className={styles.updateButton} href={ANDROID_APK_URL} target="_blank" rel="noopener">Descargar</a>}
+        : <a className={styles.updateButton} href={ANDROID_APK_URL} target="_blank" rel="noopener"
+          // Después del clic: si el enlace desaparece antes, no se abre.
+          onClick={() => window.setTimeout(dismissApkNotice)}>Descargar</a>}
       <button
         type="button"
         className={styles.updateDismiss}
-        onClick={() => setUpdateDismissed(true)}
+        onClick={() => { if (updateAvailable) setUpdateDismissed(true); else dismissApkNotice() }}
         aria-label="Ahora no"
       >
         <Icon name="close" size={16} />

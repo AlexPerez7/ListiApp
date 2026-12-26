@@ -1,7 +1,7 @@
 import type { Tab } from '../hooks/useRoute'
 import { Icon, type IconName } from './Icon'
 import { useUpdateStatus } from '../lib/appUpdate'
-import { useApkUpdate } from '../lib/apkUpdate'
+import { useApkNotice } from '../lib/apkUpdate'
 import styles from './TabBar.module.css'
 
 interface TabBarProps {
@@ -19,7 +19,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 
 export function TabBar({ active, onChange }: TabBarProps) {
   const webUpdate = useUpdateStatus() === 'available'
-  const apkUpdate = useApkUpdate() !== null
+  const apkUpdate = useApkNotice() !== null
   const updateAvailable = webUpdate || apkUpdate
 
   return (

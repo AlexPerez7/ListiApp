@@ -6,7 +6,7 @@
 
 ## Repositorio
 
-- Publicado en `main` y en producción: web 1.14.0 y APK 1.0.2 (release `android-v1.0.2`), incluida la tanda 5 de pruebas. Verificar HEAD con Git.
+- Publicado en `main` y en producción: web 1.14.1 y APK 1.0.3 (release `android-v1.0.3`), incluida la tanda 5 de pruebas. Verificar HEAD con Git.
 - Rama de trabajo: `claude/keen-cray-drl85y`. Sale de `main` y solo le agrega esta actualización de la documentación, sin fusionar: fusionarla vuelve a desplegar la web.
 - Lista de propuestas con lo hecho marcado: [mejoras.md](../../mejoras.md). Detalle por versión: [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -82,5 +82,5 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Siguiente acción
 
-- APK 1.0.3 (nuevo diseño del widget) publicado desde `main`: confirmar que el usuario lo instaló y ve el diseño nuevo.
-- Confirmado por el usuario: el widget se vincula en su teléfono, su mamá ya tiene la app instalada y la lista compartida funciona.
+- Confirmado por el usuario: el widget se vincula en su teléfono, su mamá ya tiene la app y la lista compartida funciona. Se mantiene la TWA.
+- Sin resolver: tras instalar el APK 1.0.3 el aviso siguió apareciendo. La web 1.14.1 permite cerrarlo, pero la causa no está confirmada. Pedir: si sigue en Ajustes tras forzar la detención de Chrome, qué versión muestra Android y si el widget tiene el diseño nuevo.

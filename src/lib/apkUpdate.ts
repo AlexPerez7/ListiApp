@@ -6,10 +6,12 @@ import { installedApkVersion } from './widgetLink'
 
 export const LATEST_RELEASE_API = 'https://api.github.com/repos/AlexPerez7/ListiApp/releases/latest'
 const CACHE_KEY = 'listiapp-apk-latest'
+const DISMISSED_KEY = 'listiapp-apk-dismissed'
 // GitHub limita las consultas sin cuenta (60 por hora y por IP).
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
 
 let available: string | null = null
+let notice: string | null = null
 const listeners = new Set<() => void>()
 
 export function isNewerVersion(candidate: string, current: string): boolean {
@@ -35,10 +37,35 @@ function readCache(): { version: string; at: number } | null {
   }
 }
 
-function publish(latest: string, installed: string) {
-  const next = isNewerVersion(latest, installed) ? latest : null
-  if (next === available) return
+function dismissedVersion(): string | null {
+  try {
+    return localStorage.getItem(DISMISSED_KEY)
+  } catch {
+    return null
+  }
+}
+
+function update(next: string | null) {
+  const nextNotice = next === dismissedVersion() ? null : next
+  if (next === available && nextNotice === notice) return
   available = next
+  notice = nextNotice
+  for (const listener of listeners) listener()
+}
+
+function publish(latest: string, installed: string) {
+  update(isNewerVersion(latest, installed) ? latest : null)
+}
+
+/** No volver a mostrar la franja para esta versión; Ajustes sigue ofreciendo la descarga. */
+export function dismissApkNotice(): void {
+  if (!available) return
+  try {
+    localStorage.setItem(DISMISSED_KEY, available)
+  } catch {
+    // sin almacenamiento el aviso vuelve al abrir la app
+  }
+  notice = null
   for (const listener of listeners) listener()
 }
 
@@ -69,4 +96,9 @@ function subscribe(listener: () => void): () => void {
 /** Versión del APK que falta instalar, o null. */
 export function useApkUpdate(): string | null {
   return useSyncExternalStore(subscribe, () => available)
+}
+
+/** Igual, pero null si la persona ya cerró el aviso de esa versión. */
+export function useApkNotice(): string | null {
+  return useSyncExternalStore(subscribe, () => notice)
 }
