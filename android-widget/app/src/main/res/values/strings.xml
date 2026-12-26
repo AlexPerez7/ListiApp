@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ListiApp Widget</string>
+    <string name="widget_label">Lista de compras</string>
+    <string name="widget_description">Los ítems pendientes de una de tus listas</string>
+    <string name="choose_list">Elige una lista</string>
+    <string name="refresh">Actualizar</string>
+    <string name="loading">Cargando…</string>
+    <string name="not_linked_title">Falta vincular tu cuenta</string>
+    <string name="not_linked_help">En este teléfono, abre ListiApp y entra en Ajustes → Widget para Android → Vincular.</string>
+    <string name="linked_title">Listo, tu cuenta está vinculada</string>
+    <string name="linked_help">Mantén presionada la pantalla de inicio, toca «Widgets», busca ListiApp y elige la lista que quieras ver.</string>
+    <string name="add_widget">Agregar widget</string>
+    <string name="confirm_title">¿Vincular este teléfono?</string>
+    <string name="confirm_help">El widget mostrará los nombres de tus listas y sus ítems pendientes. Continúa solo si acabas de tocar «Vincular» en ListiApp.</string>
+    <string name="link">Vincular</string>
+    <string name="unlink">Desvincular este teléfono</string>
+    <string name="bad_link">El enlace no es válido. Vuelve a tocar «Vincular» en ListiApp.</string>
+    <string name="revoked">Este teléfono ya no está vinculado. Toca acá para vincularlo de nuevo.</string>
+    <string name="offline">No se pudo conectar. Revisa tu conexión e intenta de nuevo.</string>
+    <string name="retry">Reintentar</string>
+    <string name="no_lists">Todavía no tienes listas. Crea una en ListiApp.</string>
+    <string name="tap_to_choose">Toca acá para elegir una lista.</string>
+    <string name="list_gone">Esta lista ya no está disponible. Toca acá para elegir otra.</string>
+    <string name="list_empty">La lista está vacía.</string>
+    <string name="list_done">¡Todo comprado!</string>
+    <string name="updated_at">Actualizado %1$s</string>
+    <string name="stale_since">Sin conexión · %1$s</string>
+    <string name="item_with_quantity">%1$s · %2$s</string>
+    <plurals name="pending">
+        <item quantity="one">%d ítem pendiente</item>
+        <item quantity="other">%d ítems pendientes</item>
+    </plurals>
+</resources>

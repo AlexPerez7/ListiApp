@@ -169,14 +169,14 @@ export function Home({
           title={menuList.name}
           onClose={() => setMenuListId(null)}
           actions={[
-            { label: 'Renombrar', icon: 'edit', onSelect: () => setRenamingListId(menuList.id) },
+            ...(menuList.sharedWithMe ? [] : [{ label: 'Renombrar', icon: 'edit' as const, onSelect: () => setRenamingListId(menuList.id) }]),
             { label: 'Duplicar', icon: 'duplicate', onSelect: () => onDuplicateList(menuList) },
-            {
+            ...(menuList.sharedWithMe ? [] : [{
               label: menuList.isTemplate ? 'Quitar de plantillas' : 'Guardar como plantilla',
-              icon: 'bookmark',
+              icon: 'bookmark' as const,
               onSelect: () => onToggleTemplate(menuList),
-            },
-            { label: 'Eliminar', icon: 'trash', danger: true, onSelect: () => onDeleteList(menuList) },
+            }]),
+            { label: menuList.sharedWithMe ? 'Salir de la lista' : 'Eliminar', icon: menuList.sharedWithMe ? 'logout' : 'trash', danger: true, onSelect: () => onDeleteList(menuList) },
           ]}
         />
       )}
@@ -220,12 +220,14 @@ const ListCard = memo(function ListCard({ list, productCatalog, onSelect, onOpen
   else if (list.isTemplate) meta = pluralize(total, 'ítem', 'ítems')
   else if (complete) meta = '¡Todo comprado!'
   else meta = `${done} de ${total} comprados`
+  const shared = list.sharedWithMe ? 'Compartida contigo' : list.memberIds?.length ? 'Compartida' : null
 
   return (
     <li className={styles.card}>
       <button type="button" className={styles.cardMain} onClick={() => onSelect(list.id)}>
         <span className={styles.cardName}>{list.name}</span>
         <span className={`${styles.cardMeta} ${complete ? styles.cardMetaDone : ''}`}>{meta}</span>
+        {shared && <span className={styles.cardShared}><Icon name="users" size={14} />{shared}</span>}
 
         {preview.length > 0 && (
           <span className={styles.thumbs} aria-hidden="true">

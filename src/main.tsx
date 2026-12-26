@@ -7,9 +7,11 @@ import { applyTheme } from './lib/prefs'
 import { initAppUpdate } from './lib/appUpdate'
 import { initErrorLog } from './lib/errorLog'
 import { captureSharedText } from './lib/sharedText'
+import { captureInvite } from './lib/sharing'
 
 initErrorLog()
 captureSharedText()
+captureInvite()
 initAppUpdate()
 applyTheme()
 

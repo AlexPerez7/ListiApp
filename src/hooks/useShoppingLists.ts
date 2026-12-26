@@ -10,7 +10,7 @@ import { useSyncedCollection, type RealtimePayload } from './useSyncedCollection
 import { readAllPages } from '../lib/pagination'
 import { normalizeProductName } from '../lib/productCatalog'
 import { itemTotal } from '../lib/pricing'
-
+import { withOwnCategories } from '../lib/sharing'
 
 interface DbItem {
   id: string
@@ -31,6 +31,7 @@ interface DbItem {
 
 interface DbListRow {
   id: string
+  user_id: string
   name: string
   created_at: string
   is_template: boolean
@@ -42,6 +43,7 @@ interface DbListRow {
 
 interface DbList extends DbListRow {
   items: DbItem[]
+  list_members: { user_id: string }[]
 }
 
 function mapItem(row: DbItem): Item {
@@ -62,7 +64,8 @@ function mapItem(row: DbItem): Item {
   }
 }
 
-function mapList(row: DbList): ShoppingList {
+function mapList(row: DbList, userId: string, categories: Category[]): ShoppingList {
+  const sharedWithMe = row.user_id !== userId
   return {
     id: row.id,
     name: row.name,
@@ -71,6 +74,9 @@ function mapList(row: DbList): ShoppingList {
     budget: row.budget ?? undefined,
     budgetCurrency: row.budget_currency ?? undefined,
     currency: row.currency ?? undefined,
+    ...(sharedWithMe
+      ? { sharedWithMe, sharedCategories: categories }
+      : row.list_members.length > 0 ? { memberIds: row.list_members.map((member) => member.user_id) } : {}),
     items: row.items
       .slice()
       .sort((a, b) => a.position - b.position)
@@ -109,11 +115,21 @@ function listToRow(list: ShoppingList) {
   }
 }
 
-export async function fetchLists(): Promise<ShoppingList[] | null> {
+/** Categorías de quienes comparten listas conmigo, por persona. */
+async function fetchOwnersCategories(ownerIds: string[]): Promise<Map<string, Category[]>> {
+  const byOwner = new Map<string, Category[]>()
+  if (ownerIds.length === 0) return byOwner
+  const rows = await readAllPages<Category & { user_id: string }>((from, to) => supabase.from('categories')
+    .select('id, name, icon, position, user_id').in('user_id', ownerIds).order('id').range(from, to))
+  for (const { user_id, ...category } of rows) byOwner.set(user_id, [...(byOwner.get(user_id) ?? []), category])
+  return byOwner
+}
+
+export async function fetchLists(userId: string): Promise<ShoppingList[] | null> {
   try {
     const [rows, items] = await Promise.all([
-      readAllPages<DbListRow>((from, to) => supabase.from('lists')
-        .select('id, name, created_at, is_template, budget, budget_currency, currency, archived_at').is('archived_at', null).order('id').range(from, to)),
+      readAllPages<Omit<DbList, 'items'>>((from, to) => supabase.from('lists')
+        .select('id, user_id, name, created_at, is_template, budget, budget_currency, currency, archived_at, list_members(user_id)').is('archived_at', null).order('id').range(from, to)),
       readAllPages<DbItem>((from, to) => supabase.from('items')
         .select('id, list_id, name, quantity, quantity_value, quantity_unit, unit_price, category_id, price, image_url, icon_key, position, done, created_at, lists!inner(archived_at)')
         .is('lists.archived_at', null)
@@ -125,7 +141,8 @@ export async function fetchLists(): Promise<ShoppingList[] | null> {
       group.push(item)
       byList.set(item.list_id, group)
     }
-    return rows.map((row) => mapList({ ...row, items: byList.get(row.id) ?? [] }))
+    const owners = await fetchOwnersCategories([...new Set(rows.map((row) => row.user_id).filter((id) => id !== userId))])
+    return rows.map((row) => mapList({ ...row, items: byList.get(row.id) ?? [] }, userId, owners.get(row.user_id) ?? []))
       .sort((a, b) => b.createdAt - a.createdAt)
   } catch (error) {
     console.error('Error al cargar listas:', error)
@@ -133,7 +150,7 @@ export async function fetchLists(): Promise<ShoppingList[] | null> {
   }
 }
 
-function applyListChange(prev: ShoppingList[], payload: RealtimePayload): ShoppingList[] {
+export function applyListChange(prev: ShoppingList[], payload: RealtimePayload, userId: string): ShoppingList[] {
   if (payload.eventType === 'DELETE') {
     const deletedId = (payload.old as Partial<DbListRow>).id
     return prev.filter((list) => list.id !== deletedId)
@@ -144,6 +161,8 @@ function applyListChange(prev: ShoppingList[], payload: RealtimePayload): Shoppi
   const fields = { name: row.name, createdAt: new Date(row.created_at).getTime(), isTemplate: row.is_template,
     budget: row.budget ?? undefined, budgetCurrency: row.budget_currency ?? undefined, currency: row.currency ?? undefined }
   const exists = prev.some((list) => list.id === row.id)
+  // Una lista ajena llega completa (ítems y categorías) con la próxima lectura.
+  if (!exists && row.user_id !== userId) return prev
   const next = exists
     ? prev.map((list) => (list.id === row.id ? { ...list, ...fields } : list))
     : [{ id: row.id, items: [], ...fields }, ...prev]
@@ -172,9 +191,26 @@ function applyItemChange(prev: ShoppingList[], payload: RealtimePayload): Shoppi
   })
 }
 
-const REALTIME = [
-  { table: 'lists', byUser: true, apply: applyListChange },
+/** Dejar de tener acceso quita la lista; si sale otra persona, se actualiza quiénes la comparten. */
+export function applyMemberChange(prev: ShoppingList[], payload: RealtimePayload, userId: string): ShoppingList[] {
+  if (payload.eventType !== 'DELETE') return prev
+  const { list_id: listId, user_id: memberId } = payload.old as { list_id?: string; user_id?: string }
+  if (memberId === userId) return prev.filter((list) => list.id !== listId || !list.sharedWithMe)
+  return prev.map((list) => list.id === listId && list.memberIds
+    ? { ...list, memberIds: list.memberIds.filter((id) => id !== memberId) } : list)
+}
+
+// `lists` no se filtra por usuario: los cambios de una lista compartida llevan el
+// id de su dueño. RLS limita lo que llega.
+const realtimeFor = (userId: string) => [
+  { table: 'lists', apply: (prev: ShoppingList[], payload: RealtimePayload) => applyListChange(prev, payload, userId) },
   { table: 'items', apply: applyItemChange },
+  {
+    table: 'list_members',
+    apply: (prev: ShoppingList[], payload: RealtimePayload) => applyMemberChange(prev, payload, userId),
+    // Alguien entró, o entré yo desde otro dispositivo: faltan la lista y sus ítems.
+    refetchOn: (payload: RealtimePayload) => payload.eventType === 'INSERT',
+  },
 ]
 
 export interface NewItemInput {
@@ -188,11 +224,11 @@ export interface NewItemInput {
 }
 
 export function useShoppingLists(userId: string) {
-  const { data: lists, setData: setLists, loading } = useSyncedCollection<ShoppingList>({
+  const { data: lists, setData: setLists, loading, refetch } = useSyncedCollection<ShoppingList>({
     userId,
     name: 'lists',
-    fetchAll: fetchLists,
-    realtime: REALTIME,
+    fetchAll: () => fetchLists(userId),
+    realtime: realtimeFor(userId),
   })
   const listsRef = useRef(lists)
   useEffect(() => { listsRef.current = lists }, [lists])
@@ -231,7 +267,7 @@ export function useShoppingLists(userId: string) {
     return id
   }
 
-  function copyList(original: ShoppingList, name: string): string {
+  function copyList(original: ShoppingList, name: string, categories: Category[]): string {
     const id = crypto.randomUUID()
     const now = Date.now()
     insertList(
@@ -243,7 +279,7 @@ export function useShoppingLists(userId: string) {
         budget: original.budget,
         budgetCurrency: original.budgetCurrency,
         currency: original.currency,
-        items: original.items.map((item, index) => ({
+        items: withOwnCategories(original, categories).map((item, index) => ({
           ...item,
           id: crypto.randomUUID(),
           done: false,
@@ -255,18 +291,19 @@ export function useShoppingLists(userId: string) {
     return id
   }
 
-  function duplicateList(listId: string): string | undefined {
+  function duplicateList(listId: string, categories: Category[]): string | undefined {
     const original = lists.find((l) => l.id === listId)
-    return original ? copyList(original, `${original.name} (copia)`) : undefined
+    return original ? copyList(original, `${original.name} (copia)`, categories) : undefined
   }
 
-  function createListFromTemplate(listId: string): string | undefined {
+  function createListFromTemplate(listId: string, categories: Category[]): string | undefined {
     const original = lists.find((l) => l.id === listId)
-    return original ? copyList(original, original.name) : undefined
+    return original ? copyList(original, original.name, categories) : undefined
   }
 
   function restoreList(list: ShoppingList) {
-    insertList(list, 'restaurar la lista')
+    // Al eliminarla se quitaron los accesos: vuelve sin compartir.
+    insertList({ ...list, memberIds: undefined }, 'restaurar la lista')
   }
 
   // Restaura un respaldo exportado con buildBackup. Crea listas nuevas (no
@@ -315,6 +352,13 @@ export function useShoppingLists(userId: string) {
   function deleteList(listId: string) {
     setLists((prev) => prev.filter((list) => list.id !== listId))
     enqueue(`eliminar la lista «${lists.find((list) => list.id === listId)?.name ?? 'Lista'}»`, { kind: 'delete', table: 'lists', match: { id: listId } })
+  }
+
+  /** Salir de una lista de otra persona: la lista sigue existiendo para los demás. */
+  function leaveList(listId: string) {
+    const name = lists.find((list) => list.id === listId)?.name ?? 'Lista'
+    setLists((prev) => prev.filter((list) => list.id !== listId))
+    enqueue(`salir de la lista «${name}»`, { kind: 'delete', table: 'list_members', match: { list_id: listId, user_id: userId } })
   }
 
   function updateListName(listId: string, name: string) {
@@ -537,6 +581,8 @@ export function useShoppingLists(userId: string) {
   return {
     lists,
     loading,
+    refresh: refetch,
+    leaveList,
     createList,
     duplicateList,
     createListFromTemplate,

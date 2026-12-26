@@ -27,6 +27,25 @@
   text-align: left;
 }
 
+.titleStatic {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+}
+
+.sharedNote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.sharedNote > svg {
+  flex-shrink: 0;
+}
+
 .titleButton:active {
   background: var(--color-surface-2);
 }

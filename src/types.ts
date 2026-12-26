@@ -23,6 +23,12 @@ export interface ShoppingList {
   budget?: number
   budgetCurrency?: string
   currency?: string
+  /** Personas con acceso (solo en listas propias). */
+  memberIds?: string[]
+  /** La creó otra persona: se editan sus ítems, no la lista. */
+  sharedWithMe?: boolean
+  /** Categorías de quien creó la lista (solo si `sharedWithMe`). */
+  sharedCategories?: Category[]
 }
 
 export type PurchaseItem = Pick<Item, 'id' | 'name' | 'quantity' | 'quantityValue' | 'quantityUnit' | 'unitPrice' | 'price' | 'iconKey' | 'done' | 'position'> & { categoryName?: string }

@@ -8,6 +8,7 @@ import { fetchCategories, useCategories } from './hooks/useCategories'
 import { fetchCatalog, useProductCatalog } from './hooks/useProductCatalog'
 import { useRoute } from './hooks/useRoute'
 import { NEW_LIST_HASH, clearSharedText, parseItemLines, readSharedText } from './lib/sharedText'
+import { captureInvite, clearInvite, memoryForSharedList, readInvite, withOwnCategories } from './lib/sharing'
 import { uploadItemImage, deleteItemImage, uploadCatalogImage, deleteCatalogImage } from './lib/imageUpload'
 import { rememberProductPhoto } from './lib/productPhotos'
 import { buildItemMemory } from './lib/itemSuggestions'
@@ -38,6 +39,7 @@ const Categories = lazy(() => import('./components/Categories').then((module) =>
 const Products = lazy(() => import('./components/Products').then((module) => ({ default: module.Products })))
 const ListDetail = lazy(() => import('./components/ListDetail').then((module) => ({ default: module.ListDetail })))
 const ImportItemsSheet = lazy(() => import('./components/ImportItemsSheet').then((module) => ({ default: module.ImportItemsSheet })))
+const JoinListSheet = lazy(() => import('./components/JoinListSheet').then((module) => ({ default: module.JoinListSheet })))
 const Settings = lazy(() => import('./components/Settings').then((module) => ({ default: module.Settings })))
 const SyncRecoverySheet = lazy(() => import('./components/SyncRecoverySheet').then((module) => ({ default: module.SyncRecoverySheet })))
 
@@ -56,6 +58,14 @@ export default function Workspace({ user }: { user: User }) {
   const { route, openList, closeList, setTab } = useRoute()
   const [startCreating] = useState(() => window.location.hash === NEW_LIST_HASH)
   const [shared, setShared] = useState(() => parseItemLines(readSharedText() ?? ''))
+  const [invite, setInvite] = useState(readInvite)
+  const joinedListRef = useRef<string | null>(null)
+  // Con la app ya abierta, tocar el enlace solo cambia el hash.
+  useEffect(() => {
+    const onHashChange = () => { const token = captureInvite(); if (token) setInvite(token) }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
   // El atajo se usa una sola vez: recargar no vuelve a abrir el panel.
   useEffect(() => { if (window.location.hash === NEW_LIST_HASH) window.history.replaceState(null, '', '#/') }, [])
 
@@ -80,7 +90,10 @@ export default function Workspace({ user }: { user: User }) {
     addDefaultProducts,
   } = useProductCatalog(userId)
 
-  const itemMemory = useMemo(() => buildItemMemory(lists), [lists])
+  const itemMemory = useMemo(
+    () => buildItemMemory(lists.map((list) => (list.sharedWithMe ? { ...list, items: withOwnCategories(list, categories) } : list))),
+    [lists, categories],
+  )
   const catalogMap = useMemo(() => buildCatalogMap(productCatalog), [productCatalog])
 
   useEffect(
@@ -93,6 +106,14 @@ export default function Workspace({ user }: { user: User }) {
 
   const selectedList = route.listId ? (lists.find((list) => list.id === route.listId) ?? null) : null
   const listMissing = route.listId !== null && !selectedList && !loading
+
+  // La lista a la que se acaba de entrar se abre cuando termina de cargar.
+  useEffect(() => {
+    const listId = joinedListRef.current
+    if (!listId || !lists.some((list) => list.id === listId)) return
+    joinedListRef.current = null
+    openList(listId)
+  }, [lists, openList])
 
   // La lista de la URL ya no existe (se eliminó acá o en otro dispositivo).
   useEffect(() => {
@@ -149,13 +170,25 @@ export default function Workspace({ user }: { user: User }) {
     })
   }
 
+  async function handleLeaveList(list: ShoppingList) {
+    const confirmed = await confirmDialog({
+      title: `¿Salir de «${list.name}»?`,
+      message: 'Dejarás de verla. La lista seguirá existiendo para quien la creó.',
+      confirmLabel: 'Salir',
+    })
+    if (!confirmed) return
+    if (route.listId === list.id) closeList()
+    shopping.leaveList(list.id)
+  }
+
   async function handleDeleteList(list: ShoppingList) {
+    if (list.sharedWithMe) return handleLeaveList(list)
     const confirmed = await confirmDialog({
       title: `¿Eliminar «${list.name}»?`,
-      message:
-        list.items.length > 0
-          ? `Se eliminará la lista con ${pluralize(list.items.length, 'ítem', 'ítems')}.`
-          : undefined,
+      message: [
+        list.items.length > 0 && `Se eliminará la lista con ${pluralize(list.items.length, 'ítem', 'ítems')}.`,
+        list.memberIds?.length && 'También desaparecerá para las personas con quienes la compartes.',
+      ].filter(Boolean).join(' ') || undefined,
     })
     if (!confirmed) return
 
@@ -174,12 +207,12 @@ export default function Workspace({ user }: { user: User }) {
   }
 
   function handleDuplicateList(list: ShoppingList) {
-    shopping.duplicateList(list.id)
+    shopping.duplicateList(list.id, categories)
     showToast({ kind: 'success', message: `Se creó «${list.name} (copia)»` })
   }
 
   function handleUseTemplate(list: ShoppingList) {
-    const id = shopping.createListFromTemplate(list.id)
+    const id = shopping.createListFromTemplate(list.id, categories)
     if (id) openList(id)
   }
 
@@ -230,13 +263,13 @@ export default function Workspace({ user }: { user: User }) {
       if (getFailedCount() > 0) throw new Error('Revisa los cambios rechazados antes de exportar un respaldo completo.')
       const version = getOutboxVersion()
       const [allLists, allCategories, allProducts, photos, allPurchases] = await Promise.all([
-        fetchLists(), fetchCategories(), fetchCatalog(),
+        fetchLists(userId), fetchCategories(userId), fetchCatalog(),
         readAllPages<{ name_key: string; image_url: string }>((from, to) => supabase.from('product_photos')
           .select('name_key, image_url').order('id').range(from, to)),
         fetchPurchaseHistory(),
       ])
       if (!allLists || !allCategories || !allProducts || !allPurchases) throw new Error('No se pudieron cargar todos tus datos. Intenta de nuevo.')
-      const payload = await embedBackupImages(buildBackup(allLists, allCategories, {
+      const payload = await embedBackupImages(buildBackup(allLists.filter((list) => !list.sharedWithMe), allCategories, {
         catalog: allProducts, preferences, purchases: allPurchases,
         productPhotos: photos.map((photo) => ({ nameKey: photo.name_key, imageUrl: photo.image_url })),
       }))
@@ -362,6 +395,22 @@ export default function Workspace({ user }: { user: User }) {
     openList(target)
   }
 
+  function closeInvite() {
+    clearInvite()
+    setInvite(null)
+  }
+
+  function handleJoined(listId: string) {
+    closeInvite()
+    joinedListRef.current = listId
+    showToast({ kind: 'success', message: 'Ya tienes acceso a la lista' })
+    void shopping.refresh()
+  }
+
+  const inviteSheet = invite && <Suspense fallback={<ScreenLoading />}>
+    <JoinListSheet key={invite} token={invite} suggestedName={user.email?.split('@')[0] ?? ''} onJoined={handleJoined} onClose={closeInvite} />
+  </Suspense>
+
   const sharedSheet = shared.length > 0 && !loading && <Suspense fallback={<ScreenLoading />}>
     <ImportItemsSheet names={shared.map((item) => item.name)} lists={lists} onImport={handleImportShared} onClose={closeShared} />
   </Suspense>
@@ -375,14 +424,15 @@ export default function Workspace({ user }: { user: User }) {
       <>
         <SyncBanner onReview={() => setReviewingSync(true)} />
         {recovery}
+        {inviteSheet}
         <Suspense fallback={<ScreenLoading />}>
         {selectedList ? (
           <ListDetail
             key={selectedList.id}
             list={selectedList}
             purchases={history.purchases}
-            categories={categories}
-            itemMemory={itemMemory}
+            categories={selectedList.sharedCategories ?? categories}
+            itemMemory={selectedList.sharedWithMe ? memoryForSharedList(itemMemory, categories, selectedList) : itemMemory}
             productCatalog={catalogMap}
             onBack={closeList}
             onAddItem={(input) => shopping.addItem(selectedList.id, input)}
@@ -403,6 +453,7 @@ export default function Workspace({ user }: { user: User }) {
             onToggleTemplate={() => handleToggleTemplate(selectedList)}
             onUseTemplate={() => handleUseTemplate(selectedList)}
             onDeleteList={() => void handleDeleteList(selectedList)}
+            onSharingChanged={() => void shopping.refresh()}
           />
         ) : (
           <div className="page">
@@ -419,6 +470,7 @@ export default function Workspace({ user }: { user: User }) {
     <>
       <SyncBanner onReview={() => setReviewingSync(true)} />
       {recovery}
+      {inviteSheet}
       {sharedSheet}
       <div className={styles.tabContent}>
         <Suspense fallback={<ScreenLoading />}>
@@ -461,6 +513,7 @@ export default function Workspace({ user }: { user: User }) {
           />
         ) : (
           <Settings
+            userId={userId}
             email={user.email}
             onExport={() => void handleExport()}
             backupBusy={backupBusy}

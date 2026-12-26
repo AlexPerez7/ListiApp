@@ -2,6 +2,16 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## 1.13.0 — Listas compartidas y widget
+
+**Requiere aplicar antes de publicar el frontend** (sin aplicar todavía en producción): `supabase/migrations/20261226120000_shared_lists.sql` y `supabase/migrations/20261226130000_widget_links.sql`. Son idempotentes; las pruebas las ejecutan dos veces en PGlite.
+
+- Compartir una lista con un enlace de invitación (vence a los 7 días y se puede desactivar). Quien entra con su cuenta ve la lista y agrega, edita, marca y ordena sus ítems. Hasta 20 personas por lista.
+- Solo quien creó la lista puede renombrarla, cambiar el presupuesto, eliminarla y finalizar la compra, que queda en su historial. Al finalizar, la lista desaparece para los demás.
+- El dueño ve quién tiene acceso y puede quitar a alguien; eso también anula el enlace. Los invitados pueden salir de la lista.
+- Las listas compartidas se agrupan con las categorías de quien las creó.
+- Ajustes → «Widget para Android»: app aparte (`android-widget/`) que muestra una lista en la pantalla de inicio. Se publica con el workflow «Widget de Android».
+
 ## 1.12.0 — Gastos y atajos
 
 Sin migraciones de Supabase.

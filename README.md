@@ -29,6 +29,8 @@ y te ayuda a controlar cuánto gastas en cada compra.
 | | |
 | --- | --- |
 | 📝 **Listas y plantillas** | Crea, duplica, comparte como texto y guarda listas como plantillas para reutilizarlas. |
+| 👨‍👩‍👧 **Compartidas** | Invita a tu familia con un enlace: todos agregan y marcan ítems de la misma lista, en tiempo real. |
+| 📌 **Widget para Android** | Una lista siempre a la vista en la pantalla de inicio (app aparte, se vincula desde Ajustes). |
 | ⚡ **Carga rápida** | Sugerencias de tus compras frecuentes y del catálogo, categoría recordada por producto y sin duplicados. |
 | 💰 **Precios y presupuesto** | Cantidades con unidades (kg, g, litros, ml), precio por unidad o total, subtotales automáticos y aviso si te pasas del presupuesto. |
 | 🧾 **Historial de compras** | «Finalizar compra» guarda una copia inmutable con precios y moneda; «Repetir compra» la convierte en una lista nueva. Puedes eliminar las que no quieras conservar. |
@@ -154,6 +156,7 @@ src/
 ├── hooks/             # useSyncedCollection, useRoute, useShoppingLists…
 └── lib/               # Cola offline, respaldos, precios, búsqueda, catálogo
 supabase/migrations/   # Esquema de base de datos
+android-widget/        # App Android del widget (Java, sin dependencias)
 ```
 
 Más detalles de arquitectura, respaldos, catálogo y mantenimiento en la **[guía técnica](docs/MAINTENANCE.md)**.
