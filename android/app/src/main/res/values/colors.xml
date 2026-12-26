@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Los mismos colores que la web (src/index.css). -->
 <resources>
+    <color name="screen_background">#F5F7F3</color>
     <color name="surface">#FFFFFF</color>
-    <color name="text">#1F2A27</color>
-    <color name="text_secondary">#5B6B66</color>
-    <color name="brand">#2E7D68</color>
+    <color name="surface_2">#EEF1EC</color>
+    <color name="border">#E3E7E0</color>
+    <color name="text">#17212B</color>
+    <color name="text_secondary">#5D6978</color>
+    <color name="text_faint">#98A2AE</color>
+    <color name="brand">#1F8A6B</color>
+    <color name="on_brand">#FFFFFF</color>
     <color name="icon_background">#4CAF93</color>
     <color name="app_background">#F5F7F3</color>
 </resources>

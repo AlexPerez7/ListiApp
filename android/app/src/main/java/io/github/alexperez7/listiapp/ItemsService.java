@@ -3,6 +3,7 @@ package io.github.alexperez7.listiapp;
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
+import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
 import java.util.Collections;
@@ -41,8 +42,9 @@ public class ItemsService extends RemoteViewsService {
             RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_item);
             if (position >= items.size()) return row;
             ShoppingList.Item item = items.get(position);
-            row.setTextViewText(R.id.name, item.quantity.isEmpty() ? item.name
-                : context.getString(R.string.item_with_quantity, item.name, item.quantity));
+            row.setTextViewText(R.id.name, item.name);
+            row.setTextViewText(R.id.quantity, item.quantity);
+            row.setViewVisibility(R.id.quantity, item.quantity.isEmpty() ? View.GONE : View.VISIBLE);
             row.setOnClickFillInIntent(R.id.item, new Intent());
             return row;
         }

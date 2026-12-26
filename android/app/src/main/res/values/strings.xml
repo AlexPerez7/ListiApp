@@ -33,7 +33,6 @@
     <string name="list_done">¡Todo comprado!</string>
     <string name="updated_at">Actualizado %1$s</string>
     <string name="stale_since">Sin conexión · %1$s</string>
-    <string name="item_with_quantity">%1$s · %2$s</string>
     <plurals name="pending">
         <item quantity="one">%d ítem pendiente</item>
         <item quantity="other">%d ítems pendientes</item>

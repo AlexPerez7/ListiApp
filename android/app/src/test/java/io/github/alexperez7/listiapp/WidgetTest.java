@@ -101,8 +101,12 @@ public class WidgetTest {
         ItemsService.Factory rows = new ItemsService.Factory(context, 7);
         rows.onDataSetChanged();
         assertEquals(2, rows.getCount());
-        assertEquals("Pan · 2 kg", text(rows.getViewAt(0).apply(context, new FrameLayout(context)), R.id.name));
-        assertEquals("Leche", text(rows.getViewAt(1).apply(context, new FrameLayout(context)), R.id.name));
+        View pan = rows.getViewAt(0).apply(context, new FrameLayout(context));
+        assertEquals("Pan", text(pan, R.id.name));
+        assertEquals("2 kg", text(pan, R.id.quantity));
+        View leche = rows.getViewAt(1).apply(context, new FrameLayout(context));
+        assertEquals("Leche", text(leche, R.id.name));
+        assertEquals(View.GONE, leche.findViewById(R.id.quantity).getVisibility());
         rows.getViewAt(9);
     }
 

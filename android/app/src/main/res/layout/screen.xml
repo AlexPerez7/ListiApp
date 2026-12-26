@@ -9,43 +9,67 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="20dp">
+
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginTop="16dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_logo" />
 
         <TextView
             android:id="@+id/screen_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="24sp"
+            android:layout_marginTop="20dp"
+            android:textColor="@color/text"
+            android:textSize="27sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/screen_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="20dp"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="17sp" />
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="14dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp" />
 
         <Button
             android:id="@+id/primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="56dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/button_primary"
+            android:minHeight="52dp"
+            android:stateListAnimator="@null"
+            android:textAllCaps="false"
+            android:textColor="@color/on_brand"
+            android:textSize="16sp"
+            android:textStyle="bold"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="56dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/button_secondary"
+            android:minHeight="52dp"
+            android:stateListAnimator="@null"
+            android:textAllCaps="false"
+            android:textColor="@color/text"
+            android:textSize="16sp"
+            android:textStyle="bold"
             android:visibility="gone" />
 
         <ListView
             android:id="@+id/choices"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:divider="@android:color/transparent"
+            android:dividerHeight="10dp" />
     </LinearLayout>
 </LinearLayout>

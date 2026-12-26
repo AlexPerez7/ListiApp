@@ -8,6 +8,7 @@ Sin migraciones de Supabase. Publica primero la web y después el APK 1.0.2.
 
 - La app para Android avisa cuando hay un APK más nuevo, en la franja de actualización y en Ajustes, con un botón para descargarlo.
 - APK 1.0.2: informa su versión a la web. Los APK anteriores también reciben el aviso.
+- APK 1.0.3: el widget y sus pantallas usan los colores, el logo y las tarjetas de la web, en claro y oscuro.
 
 ## 1.13.0 — Listas compartidas y app para Android
 

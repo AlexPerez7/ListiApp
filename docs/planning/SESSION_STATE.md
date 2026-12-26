@@ -6,8 +6,8 @@
 
 ## Repositorio
 
-- Publicado en `main` y en producción: web 1.13.0 (PR #49), APK 1.0.1 (PR #50, release `android-v1.0.1`) y la tanda 5 de pruebas (sin cambios visibles ni versión nueva). Verificar HEAD con Git.
-- Rama de trabajo: `claude/keen-cray-drl85y`.
+- Publicado en `main` y en producción: web 1.14.0 y APK 1.0.2 (release `android-v1.0.2`), incluida la tanda 5 de pruebas. Verificar HEAD con Git.
+- Rama de trabajo: `claude/keen-cray-drl85y`. Sale de `main` y solo le agrega esta actualización de la documentación, sin fusionar: fusionarla vuelve a desplegar la web.
 - Lista de propuestas con lo hecho marcado: [mejoras.md](../../mejoras.md). Detalle por versión: [CHANGELOG.md](../../CHANGELOG.md).
 
 ## Entregable activo
@@ -35,15 +35,14 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 - `assetlinks.json` publicado en `AlexPerez7.github.io` (carpeta `public/.well-known/`); el servicio Digital Asset Links de Google responde `linked: true`.
 - **Sin probar en teléfonos reales:** pantalla completa sin barra del navegador, widget en la pantalla de inicio, invitación abierta en la app y Realtime entre dos dispositivos.
 
-### Web 1.14.0 y APK 1.0.2: aviso de APK nuevo (en la rama, sin publicar)
+### Web 1.14.0 y APK 1.0.2: aviso de APK nuevo (publicado)
 
 - El usuario decidió seguir con la TWA. La notificación «Se está ejecutando en Chrome» es normal.
-- Orden de publicación: fusionar la web en `main` y después ejecutar el workflow «App de Android» desde `main`.
-- El APK 1.0.2 no se probó en un teléfono ni en un emulador antes de publicar: probarlo al instalarlo.
+- El APK 1.0.2 no se probó en un teléfono ni en un emulador antes de publicar: falta la confirmación del usuario.
 
 ## Acciones manuales del usuario
 
-- Con el APK 1.0.1 ya instalado, probar el widget, una invitación y Realtime entre dos dispositivos. Si todo funciona, instalarlo en el teléfono de su mamá (Android), con la cuenta de ella, y enviarle la invitación.
+- Actualizar al APK 1.0.2 desde el aviso de la app y confirmar que abre. Probar el widget, una invitación y Realtime entre dos dispositivos. Si todo funciona, instalarlo en el teléfono de su mamá (Android), con la cuenta de ella, y enviarle la invitación.
 - Confirmar que tiene respaldados `listiapp.jks` y su contraseña: sin ellos no se puede actualizar la app instalada.
 - Confirmar en Supabase que `list_members` está en la publicación `supabase_realtime` (la columna `tiempo_real` de la consulta de comprobación; las otras cuatro salieron en `true`).
 - Cerrar como falso positivo la alerta de GitGuardian del PR #49 (identificador inventado de una prueba).
@@ -83,4 +82,5 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Siguiente acción
 
-- Pedir el OK para publicar la web 1.14.0 y el APK 1.0.2.
+- APK 1.0.3 (nuevo diseño del widget) publicado desde `main`: confirmar que el usuario lo instaló y ve el diseño nuevo.
+- Confirmado por el usuario: el widget se vincula en su teléfono, su mamá ya tiene la app instalada y la lista compartida funciona.

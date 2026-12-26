@@ -5,12 +5,14 @@ import android.appwidget.AppWidgetManager;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
+import android.widget.SimpleAdapter;
 import android.widget.TextView;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Se abre al poner el widget (o al reconfigurarlo) para elegir qué lista muestra. */
 public class ChooseListActivity extends Activity {
@@ -53,13 +55,17 @@ public class ChooseListActivity extends Activity {
             return;
         }
         show(R.string.choose_list, R.string.widget_description);
-        List<String> names = new ArrayList<>();
+        List<Map<String, String>> rows = new ArrayList<>();
         for (ShoppingList list : lists) {
             int count = list.pending.size();
-            names.add(list.name + "\n" + getResources().getQuantityString(R.plurals.pending, count, count));
+            Map<String, String> row = new HashMap<>();
+            row.put("name", list.name);
+            row.put("count", getResources().getQuantityString(R.plurals.pending, count, count));
+            rows.add(row);
         }
         ListView choices = findViewById(R.id.choices);
-        choices.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, names));
+        choices.setAdapter(new SimpleAdapter(this, rows, R.layout.choice,
+            new String[] {"name", "count"}, new int[] {R.id.choice_name, R.id.choice_count}));
         choices.setOnItemClickListener((parent, view, position, id) -> choose(lists.get(position)));
     }
 
