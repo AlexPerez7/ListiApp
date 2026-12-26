@@ -8,7 +8,8 @@ import { checkForUpdate, installUpdate, useUpdateStatus } from '../lib/appUpdate
 import { Icon } from './Icon'
 import { DeleteAccountSheet } from './DeleteAccountSheet'
 import { WidgetSheet } from './WidgetSheet'
-import { inAndroidApp } from '../lib/widgetLink'
+import { ANDROID_APK_URL, inAndroidApp } from '../lib/widgetLink'
+import { checkApkUpdate, useApkUpdate } from '../lib/apkUpdate'
 import styles from './Settings.module.css'
 
 interface SettingsProps {
@@ -37,6 +38,7 @@ export function Settings({ userId, email, backupBusy, backupStatus, onExport, on
   const pending = usePendingSync()
   const failed = useSyncExternalStore(subscribeOutbox, getFailedCount)
   const updateStatus = useUpdateStatus()
+  const apkVersion = useApkUpdate()
   const importInputRef = useRef<HTMLInputElement>(null)
 
   function handleImportChange(e: ChangeEvent<HTMLInputElement>) {
@@ -166,12 +168,17 @@ export function Settings({ userId, email, backupBusy, backupStatus, onExport, on
             <button
               type="button"
               className={styles.updateButton}
-              onClick={updateStatus === 'available' ? installUpdate : () => void checkForUpdate()}
+              onClick={updateStatus === 'available' ? installUpdate : () => { void checkForUpdate(); void checkApkUpdate(true) }}
               disabled={updateStatus === 'checking' || (updateStatus !== 'available' && !online)}
             >
               {updateStatus === 'available' ? 'Actualizar' : updateStatus === 'checking' ? 'Buscando…' : 'Buscar actualización'}
             </button>
           </div>
+          {apkVersion && <div className={styles.row}>
+            <Icon name="download" size={20} />
+            <span className={styles.rowLabel}>Nueva app para Android<small>Versión {apkVersion}: descárgala y ábrela para instalar</small></span>
+            <a className={styles.updateButton} href={ANDROID_APK_URL} target="_blank" rel="noopener">Descargar</a>
+          </div>}
         </div>
       </section>
 

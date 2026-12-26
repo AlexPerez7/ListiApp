@@ -8,6 +8,7 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -57,6 +58,15 @@ public class WidgetTest {
 
     private static String text(View root, int id) {
         return ((TextView) root.findViewById(id)).getText().toString();
+    }
+
+    @Test
+    public void laDireccionInicialInformaLaVersion() {
+        Uri url = AppActivity.withVersion(context, Uri.parse("https://ejemplo.invalid/ListiApp/?title=a#/lista/1"));
+        String version = url.getQueryParameter("apk");
+        assertNotNull(version);
+        assertEquals("a", url.getQueryParameter("title"));
+        assertEquals("/lista/1", url.getFragment());
     }
 
     @Test
@@ -138,12 +148,21 @@ public class WidgetTest {
     @Test
     public void laAppSoloAbreDireccionesDeSuSitio() {
         String home = "https://alexperez7.github.io/ListiApp/";
-        assertEquals(home, launchingUrl(new Intent(Intent.ACTION_MAIN)).toString());
-        assertEquals(home + "#/lista/l1", launchingUrl(AppActivity.intent(context, "l1")).toString());
-        assertEquals(home + "#/invitacion/x", launchingUrl(new Intent(Intent.ACTION_VIEW, Uri.parse(home + "#/invitacion/x"))).toString());
+        String opened = home + "?apk=" + versionName();
+        assertEquals(opened, launchingUrl(new Intent(Intent.ACTION_MAIN)).toString());
+        assertEquals(opened + "#/lista/l1", launchingUrl(AppActivity.intent(context, "l1")).toString());
+        assertEquals(opened + "#/invitacion/x", launchingUrl(new Intent(Intent.ACTION_VIEW, Uri.parse(home + "#/invitacion/x"))).toString());
         // En depuración la librería lanza un error; en la versión publicada abre la página principal.
         assertThrows(SecurityException.class,
             () -> launchingUrl(new Intent(Intent.ACTION_VIEW, Uri.parse("https://malo.com/ListiApp/"))));
+    }
+
+    private String versionName() {
+        try {
+            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException error) {
+            throw new AssertionError(error);
+        }
     }
 
     /** El simulador no lo exige, pero en un teléfono la app se cierra al abrirse si falta. */

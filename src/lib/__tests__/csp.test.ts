@@ -10,6 +10,6 @@ describe('política de seguridad de contenido', () => {
     expect(policy.match(/script-src[^;]*/)![0]).not.toContain('unsafe-inline')
   })
   it('sin URL configurada no abre orígenes externos', () => {
-    expect(buildCsp(undefined, [])).not.toContain('http')
+    expect(buildCsp(undefined, []).match(/https?:[^ ;]+/g)).toEqual(['https://api.github.com'])
   })
 })

@@ -4,6 +4,8 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus'
 import { usePendingSync } from '../hooks/usePendingSync'
 import { pluralize } from '../lib/format'
 import { installUpdate, useUpdateStatus } from '../lib/appUpdate'
+import { useApkUpdate } from '../lib/apkUpdate'
+import { ANDROID_APK_URL } from '../lib/widgetLink'
 import { Icon } from './Icon'
 import styles from '../App.module.css'
 
@@ -20,6 +22,7 @@ export function SyncBanner({ onReview }: { onReview: () => void }) {
   const [slow, setSlow] = useState(false)
   const updateAvailable = useUpdateStatus() === 'available'
   const [updateDismissed, setUpdateDismissed] = useState(false)
+  const apkVersion = useApkUpdate()
   const hasPending = pending > 0
 
   useEffect(() => {
@@ -31,13 +34,13 @@ export function SyncBanner({ onReview }: { onReview: () => void }) {
     }
   }, [hasPending])
 
-  const updateBanner = updateAvailable && !updateDismissed && (
+  const updateBanner = (updateAvailable || apkVersion) && !updateDismissed && (
     <div className={`${styles.syncBanner} ${styles.updateBanner}`} role="status">
       <Icon name="download" size={15} />
-      <span>Nueva versión disponible</span>
-      <button type="button" className={styles.updateButton} onClick={installUpdate}>
-        Actualizar
-      </button>
+      <span>{updateAvailable ? 'Nueva versión disponible' : `Nueva app para Android (v${apkVersion})`}</span>
+      {updateAvailable
+        ? <button type="button" className={styles.updateButton} onClick={installUpdate}>Actualizar</button>
+        : <a className={styles.updateButton} href={ANDROID_APK_URL} target="_blank" rel="noopener">Descargar</a>}
       <button
         type="button"
         className={styles.updateDismiss}

@@ -1,0 +1,72 @@
+// Aviso de APK nuevo. La web de la app se actualiza sola (ver appUpdate.ts);
+// esto solo cubre la parte nativa: se compara la versión instalada con la
+// última publicada en GitHub. Fuera de la app para Android no consulta nada.
+import { useSyncExternalStore } from 'react'
+import { installedApkVersion } from './widgetLink'
+
+export const LATEST_RELEASE_API = 'https://api.github.com/repos/AlexPerez7/ListiApp/releases/latest'
+const CACHE_KEY = 'listiapp-apk-latest'
+// GitHub limita las consultas sin cuenta (60 por hora y por IP).
+const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
+
+let available: string | null = null
+const listeners = new Set<() => void>()
+
+export function isNewerVersion(candidate: string, current: string): boolean {
+  const a = candidate.split('.').map(Number)
+  const b = current.split('.').map(Number)
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const difference = (a[i] ?? 0) - (b[i] ?? 0)
+    if (difference !== 0) return difference > 0
+  }
+  return false
+}
+
+export function releaseVersion(release: unknown): string | null {
+  const tag = (release as { tag_name?: unknown } | null)?.tag_name
+  return typeof tag === 'string' ? (/^android-v(\d+(?:\.\d+)*)$/.exec(tag)?.[1] ?? null) : null
+}
+
+function readCache(): { version: string; at: number } | null {
+  try {
+    return JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null') as { version: string; at: number } | null
+  } catch {
+    return null
+  }
+}
+
+function publish(latest: string, installed: string) {
+  const next = isNewerVersion(latest, installed) ? latest : null
+  if (next === available) return
+  available = next
+  for (const listener of listeners) listener()
+}
+
+/** `force` ignora la última consulta guardada (botón «Buscar actualización»). */
+export async function checkApkUpdate(force = false): Promise<void> {
+  const installed = installedApkVersion()
+  if (!installed) return
+  const cached = readCache()
+  if (cached) publish(cached.version, installed)
+  if (!force && cached && Date.now() - cached.at < CHECK_INTERVAL_MS) return
+  try {
+    const response = await fetch(LATEST_RELEASE_API, { headers: { accept: 'application/vnd.github+json' } })
+    if (!response.ok) return
+    const version = releaseVersion(await response.json())
+    if (!version) return
+    publish(version, installed)
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ version, at: Date.now() }))
+  } catch {
+    // Sin conexión o sin almacenamiento: se vuelve a intentar al abrir la app.
+  }
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+/** Versión del APK que falta instalar, o null. */
+export function useApkUpdate(): string | null {
+  return useSyncExternalStore(subscribe, () => available)
+}

@@ -199,3 +199,9 @@ button.row:active:not(:disabled) {
 .updateButton:disabled {
   opacity: 0.6;
 }
+
+a.updateButton {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

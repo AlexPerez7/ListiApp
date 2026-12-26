@@ -2,6 +2,7 @@ package io.github.alexperez7.listiapp;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import com.google.androidbrowserhelper.trusted.LauncherActivity;
 
@@ -10,6 +11,21 @@ import com.google.androidbrowserhelper.trusted.LauncherActivity;
  * navegador del teléfono, que aporta la sesión, el modo sin conexión y las actualizaciones.
  */
 public class AppActivity extends LauncherActivity {
+    /** La web usa la versión para avisar cuando hay un APK más nuevo. */
+    @Override
+    protected Uri getLaunchingUrl() {
+        return withVersion(this, super.getLaunchingUrl());
+    }
+
+    static Uri withVersion(Context context, Uri url) {
+        try {
+            String version = context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+            return url.buildUpon().appendQueryParameter("apk", version).build();
+        } catch (PackageManager.NameNotFoundException error) {
+            return url;
+        }
+    }
+
     /** Abre la app, en una lista si se indica cuál. */
     static Intent intent(Context context, String listId) {
         Intent intent = new Intent(context, AppActivity.class);

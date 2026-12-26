@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { fakeSupabase } from './fakeSupabase.ts'
 
-async function signIn(page: Page) {
-  await page.goto('./')
+async function signIn(page: Page, url = './') {
+  await page.goto(url)
   await page.getByLabel(/correo/i).fill('demo@ejemplo.invalid')
   await page.getByLabel(/^contraseña/i).fill('clave-de-prueba')
   await page.locator('form button[type="submit"]').click()
@@ -73,4 +73,15 @@ test('sin conexión se puede seguir usando, recargar y sincronizar al volver', a
 
   await context.setOffline(false)
   await expect.poll(() => server.table('items').map((item) => [item.name, item.done])).toEqual([['Tomates', true]])
+})
+
+test('la app para Android avisa cuando hay un APK más nuevo', async ({ page }) => {
+  await fakeSupabase(page)
+  await page.route('https://api.github.com/**', (route) => route.fulfill({
+    headers: { 'access-control-allow-origin': '*' }, json: { tag_name: 'android-v1.0.3' },
+  }))
+  await signIn(page, './?apk=1.0.2')
+  await expect(page.getByText('Nueva app para Android (v1.0.3)')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Descargar' })).toHaveAttribute('href', /listiapp\.apk$/)
+  expect(new URL(page.url()).search).toBe('')
 })

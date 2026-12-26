@@ -35,10 +35,11 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 - `assetlinks.json` publicado en `AlexPerez7.github.io` (carpeta `public/.well-known/`); el servicio Digital Asset Links de Google responde `linked: true`.
 - **Sin probar en teléfonos reales:** pantalla completa sin barra del navegador, widget en la pantalla de inicio, invitación abierta en la app y Realtime entre dos dispositivos.
 
-### Decidido: se mantiene la TWA; aviso de APK nuevo
+### Web 1.14.0 y APK 1.0.2: aviso de APK nuevo (en la rama, sin publicar)
 
 - El usuario decidió seguir con la TWA. La notificación «Se está ejecutando en Chrome» es normal.
-- Pendiente de implementar: la app avisa cuando hay un APK más nuevo en los releases de GitHub (solo cambia al modificar la parte nativa).
+- Orden de publicación: fusionar la web en `main` y después ejecutar el workflow «App de Android» desde `main`.
+- El APK 1.0.2 no se probó en un teléfono ni en un emulador antes de publicar: probarlo al instalarlo.
 
 ## Acciones manuales del usuario
 
@@ -82,4 +83,4 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Siguiente acción
 
-- Implementar el aviso de APK nuevo y pedir el OK antes de publicarlo.
+- Pedir el OK para publicar la web 1.14.0 y el APK 1.0.2.

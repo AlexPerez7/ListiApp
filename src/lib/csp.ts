@@ -16,7 +16,8 @@ export function buildCsp(supabaseUrl: string | undefined, scriptHashes: string[]
     // React aplica estilos en línea (posición al arrastrar, colores por producto).
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:', origin],
-    'connect-src': ["'self'", 'data:', 'blob:', origin, realtime],
+    // api.github.com: solo para saber si hay un APK más nuevo (ver apkUpdate.ts).
+    'connect-src': ["'self'", 'data:', 'blob:', origin, realtime, 'https://api.github.com'],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],

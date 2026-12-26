@@ -6,14 +6,37 @@ export const ANDROID_APK_URL = 'https://github.com/AlexPerez7/ListiApp/releases/
 export const ANDROID_PACKAGE = 'io.github.alexperez7.listiapp'
 
 const APP_KEY = 'listiapp-android'
+const VERSION_KEY = 'listiapp-android-version'
+/** Los APK anteriores al 1.0.2 no informan su versión. */
+const UNREPORTED_VERSION = '1.0.1'
 
-/** La app de Android se identifica como origen solo en la primera carga: se recuerda al abrir. */
+/**
+ * La app de Android agrega `?apk=<versión>` al abrir; las antiguas solo se
+ * reconocen por el origen de la primera carga. Se recuerda para toda la sesión.
+ */
 export function detectAndroidApp(): void {
-  if (!document.referrer.startsWith(`android-app://${ANDROID_PACKAGE}`)) return
+  const url = new URL(window.location.href)
+  const version = url.searchParams.get('apk')
+  if (version !== null) {
+    url.searchParams.delete('apk')
+    window.history.replaceState(window.history.state, '', url)
+  }
+  if (version === null && !document.referrer.startsWith(`android-app://${ANDROID_PACKAGE}`)) return
   try {
     sessionStorage.setItem(APP_KEY, '1')
+    if (version && /^\d+(\.\d+)*$/.test(version)) sessionStorage.setItem(VERSION_KEY, version)
   } catch {
     // sin almacenamiento solo se muestra un paso de más al vincular el widget
+  }
+}
+
+/** Versión del APK que abrió la web, o null fuera de la app. */
+export function installedApkVersion(): string | null {
+  if (!inAndroidApp()) return null
+  try {
+    return sessionStorage.getItem(VERSION_KEY) ?? UNREPORTED_VERSION
+  } catch {
+    return null
   }
 }
 

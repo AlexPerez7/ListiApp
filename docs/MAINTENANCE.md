@@ -76,6 +76,7 @@ Las imágenes de [`docs/screenshots/`](screenshots/) se tomaron del servidor de 
 - **Relación con el sitio:** Android exige `https://alexperez7.github.io/.well-known/assetlinks.json`, que vive en el repositorio `AlexPerez7.github.io` (`public/.well-known/`; se publica con Astro y GitHub Actions, así que no necesita `.nojekyll`). Sin él la app funciona, pero muestra la barra del navegador y los enlaces de invitación no se abren en ella. El workflow muestra el contenido exacto en su resumen.
 - **Widget:** no inicia sesión. Ajustes → «Widget» crea un código con `create_widget_link` y lo entrega con un `intent://` dirigido a la app. El código solo sirve para `widget_lists` (nombres de listas e ítems pendientes, sin precios ni fotos), en la base se guarda su hash y se anula con «Desvincular». Máximo 5 por cuenta.
 - **Actualización del widget:** cada 30 minutos (el mínimo de Android, que puede retrasarlo para ahorrar batería), al vincular y con su botón. Sin conexión muestra la última copia.
+- **Aviso de APK nuevo:** la app abre la web con `?apk=<versionName>` y `src/lib/apkUpdate.ts` la compara con la última *release* `android-v*` de GitHub (como máximo cada 6 horas). Sin ese dato se asume 1.0.1.
 - **Compilar:** JDK 17 o superior y el SDK de Android 36: `cd android && ./gradlew testDebugUnitTest lintDebug assembleRelease`.
 - **Otra instancia:** cambia `alexperez7.github.io/ListiApp` en `strings.xml`, `shortcuts.xml` y `AndroidManifest.xml`, y las constantes de `src/lib/widgetLink.ts`.
 
