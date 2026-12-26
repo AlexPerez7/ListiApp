@@ -33,7 +33,7 @@ Antes de dar un cambio por terminado: `npm run lint && npm test && npm run build
 
 - `src/App.tsx` sesión · `src/Workspace.tsx` datos y navegación · `src/components/` pantallas (CSS Modules por componente) · `src/hooks/` colecciones sincronizadas (`useSyncedCollection`) y rutas por hash (`useRoute`) · `src/lib/` lógica pura (cola, respaldos, precios, búsqueda, catálogo).
 - Pruebas en `src/lib/__tests__/`. La lógica nueva va en `src/lib/` con pruebas unitarias.
-- `android-widget/`: app Android del widget (Java, sin dependencias), con su propio workflow.
+- `android/`: app para Android (Java): la web publicada a pantalla completa (TWA) y el widget nativo, con su propio workflow. Los cambios de la web no requieren publicar otro APK.
 - Detalle completo en [docs/MAINTENANCE.md](docs/MAINTENANCE.md#arquitectura).
 
 ## Catálogo de productos

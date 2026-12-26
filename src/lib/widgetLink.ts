@@ -1,14 +1,34 @@
-// Vinculación del widget de Android (carpeta android-widget/). El widget no usa
-// la sesión: recibe un código que solo permite leer las listas (ver widget_lists).
+// App de Android (carpeta android/) y vinculación de su widget. El widget no puede
+// usar la sesión de la web: recibe un código que solo permite leer las listas.
 import { supabase } from './supabaseClient'
 
-export const WIDGET_APK_URL = 'https://github.com/AlexPerez7/ListiApp/releases/latest/download/listiapp-widget.apk'
-export const WIDGET_PACKAGE = 'io.github.alexperez7.listiapp.widget'
+export const ANDROID_APK_URL = 'https://github.com/AlexPerez7/ListiApp/releases/latest/download/listiapp.apk'
+export const ANDROID_PACKAGE = 'io.github.alexperez7.listiapp'
 
-/** Enlace que solo puede abrir la app del widget: el paquete va fijado en el intent. */
-export function widgetIntentUrl(token: string, config: { supabaseUrl: string; key: string; appUrl: string }): string {
-  const params = new URLSearchParams({ token, api: config.supabaseUrl, key: config.key, app: config.appUrl })
-  return `intent://vincular?${params}#Intent;scheme=listiapp-widget;package=${WIDGET_PACKAGE};end`
+const APP_KEY = 'listiapp-android'
+
+/** La app de Android se identifica como origen solo en la primera carga: se recuerda al abrir. */
+export function detectAndroidApp(): void {
+  if (!document.referrer.startsWith(`android-app://${ANDROID_PACKAGE}`)) return
+  try {
+    sessionStorage.setItem(APP_KEY, '1')
+  } catch {
+    // sin almacenamiento solo se muestra un paso de más al vincular el widget
+  }
+}
+
+export function inAndroidApp(): boolean {
+  try {
+    return sessionStorage.getItem(APP_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+/** Enlace que solo puede abrir ListiApp para Android: el paquete va fijado en el intent. */
+export function widgetIntentUrl(token: string, config: { supabaseUrl: string; key: string }): string {
+  const params = new URLSearchParams({ token, api: config.supabaseUrl, key: config.key })
+  return `intent://vincular?${params}#Intent;scheme=listiapp-widget;package=${ANDROID_PACKAGE};end`
 }
 
 export async function createWidgetLink(): Promise<string> {
@@ -20,7 +40,6 @@ export async function createWidgetLink(): Promise<string> {
   return widgetIntentUrl(data as string, {
     supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
     key: import.meta.env.VITE_SUPABASE_ANON_KEY,
-    appUrl: new URL(import.meta.env.BASE_URL, window.location.origin).href,
   })
 }
 

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { captureInvite, clearInvite, inviteUrl, memoryForSharedList, readInvite, withOwnCategories } from '../sharing'
-import { widgetIntentUrl } from '../widgetLink'
+import { detectAndroidApp, inAndroidApp, widgetIntentUrl } from '../widgetLink'
 import { applyListChange, applyMemberChange } from '../../hooks/useShoppingLists'
 import type { RealtimePayload } from '../../hooks/useSyncedCollection'
 import type { Category, Item, ShoppingList } from '../../types'
@@ -66,9 +66,17 @@ describe('avisos de Realtime', () => {
 })
 
 describe('vinculación del widget', () => {
+  it('reconoce la app de Android por su origen', () => {
+    detectAndroidApp()
+    expect(inAndroidApp()).toBe(false)
+    const referrer = vi.spyOn(document, 'referrer', 'get').mockReturnValue('android-app://io.github.alexperez7.listiapp/')
+    detectAndroidApp()
+    referrer.mockRestore()
+    expect(inAndroidApp()).toBe(true)
+  })
   it('fija el paquete que puede recibir el código', () => {
-    const url = widgetIntentUrl('abc', { supabaseUrl: 'https://x.supabase.co', key: 'sb_publishable_x', appUrl: 'https://a.github.io/ListiApp/' })
-    expect(url).toMatch(/^intent:\/\/vincular\?token=abc&api=https%3A%2F%2Fx\.supabase\.co&/)
-    expect(url).toMatch(/#Intent;scheme=listiapp-widget;package=io\.github\.alexperez7\.listiapp\.widget;end$/)
+    const url = widgetIntentUrl('abc', { supabaseUrl: 'https://x.supabase.co', key: 'sb_publishable_x' })
+    expect(url).toMatch(/^intent:\/\/vincular\?token=abc&api=https%3A%2F%2Fx\.supabase\.co&key=/)
+    expect(url).toMatch(/#Intent;scheme=listiapp-widget;package=io\.github\.alexperez7\.listiapp;end$/)
   })
 })

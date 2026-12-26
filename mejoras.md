@@ -40,7 +40,7 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 28 | Content Security Policy | Seguridad | Baja | S | ✅ 1.10.1 |
 | 29 | Moneda por defecto y lista de monedas duplicada en TS y SQL | Mantenibilidad | Baja | S | ✅ 1.10.1 (con prueba) |
 | 30 | Pantalla encendida durante la compra (Wake Lock) | Producto | Baja | S | ✅ 1.8.0 |
-| 31 | App Android en formato APK | Producto | Baja | M | Descartada: seguimos con la PWA |
+| 31 | App Android en formato APK | Producto | Baja | M | Hecho en 1.13.0: TWA con widget |
 
 ---
 

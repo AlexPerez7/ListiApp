@@ -8,6 +8,7 @@ import { checkForUpdate, installUpdate, useUpdateStatus } from '../lib/appUpdate
 import { Icon } from './Icon'
 import { DeleteAccountSheet } from './DeleteAccountSheet'
 import { WidgetSheet } from './WidgetSheet'
+import { inAndroidApp } from '../lib/widgetLink'
 import styles from './Settings.module.css'
 
 interface SettingsProps {
@@ -141,7 +142,7 @@ export function Settings({ userId, email, backupBusy, backupStatus, onExport, on
         <div className={styles.card}>
           <button type="button" className={styles.row} onClick={() => setLinkingWidget(true)}>
             <Icon name="phone" size={20} />
-            <span className={styles.rowLabel}>Widget para Android<small>Mira una lista en la pantalla de inicio</small></span>
+            <span className={styles.rowLabel}>{inAndroidApp() ? 'Widget' : 'App y widget para Android'}<small>Mira una lista en la pantalla de inicio</small></span>
             <Icon name="chevronRight" size={18} className={styles.chevron} />
           </button>
           <div className={styles.row}>

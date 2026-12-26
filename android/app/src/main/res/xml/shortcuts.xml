@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="nueva" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/new_list">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://alexperez7.github.io/ListiApp/#/nueva"
+            android:targetClass="io.github.alexperez7.listiapp.AppActivity"
+            android:targetPackage="io.github.alexperez7.listiapp" />
+    </shortcut>
+    <shortcut android:shortcutId="historial" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/history">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://alexperez7.github.io/ListiApp/#/historial"
+            android:targetClass="io.github.alexperez7.listiapp.AppActivity"
+            android:targetPackage="io.github.alexperez7.listiapp" />
+    </shortcut>
+</shortcuts>

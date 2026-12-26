@@ -30,7 +30,7 @@ y te ayuda a controlar cuánto gastas en cada compra.
 | --- | --- |
 | 📝 **Listas y plantillas** | Crea, duplica, comparte como texto y guarda listas como plantillas para reutilizarlas. |
 | 👨‍👩‍👧 **Compartidas** | Invita a tu familia con un enlace: todos agregan y marcan ítems de la misma lista, en tiempo real. |
-| 📌 **Widget para Android** | Una lista siempre a la vista en la pantalla de inicio (app aparte, se vincula desde Ajustes). |
+| 📌 **Widget para Android** | Una lista siempre a la vista en la pantalla de inicio (incluido en la app para Android). |
 | ⚡ **Carga rápida** | Sugerencias de tus compras frecuentes y del catálogo, categoría recordada por producto y sin duplicados. |
 | 💰 **Precios y presupuesto** | Cantidades con unidades (kg, g, litros, ml), precio por unidad o total, subtotales automáticos y aviso si te pasas del presupuesto. |
 | 🧾 **Historial de compras** | «Finalizar compra» guarda una copia inmutable con precios y moneda; «Repetir compra» la convierte en una lista nueva. Puedes eliminar las que no quieras conservar. |
@@ -69,7 +69,7 @@ y te ayuda a controlar cuánto gastas en cada compra.
 1. Abre **[alexperez7.github.io/ListiApp](https://alexperez7.github.io/ListiApp/)** en el navegador del teléfono.
 2. Crea una cuenta con tu correo o entra con Google.
 3. Agrégala a la pantalla de inicio:
-   - **Android (Chrome):** menú ⋮ → *Instalar aplicación*.
+   - **Android:** en Ajustes → *App y widget para Android*, descarga e instala la app. También sirve Chrome: menú ⋮ → *Instalar aplicación* (sin widget).
    - **iPhone (Safari):** botón Compartir → *Agregar a inicio*.
 
 Se abre a pantalla completa como una app nativa. Cuando hay una versión nueva aparece un aviso y se aplica solo al tocar «Actualizar».
@@ -156,7 +156,7 @@ src/
 ├── hooks/             # useSyncedCollection, useRoute, useShoppingLists…
 └── lib/               # Cola offline, respaldos, precios, búsqueda, catálogo
 supabase/migrations/   # Esquema de base de datos
-android-widget/        # App Android del widget (Java, sin dependencias)
+android/               # App para Android: la web a pantalla completa y el widget
 ```
 
 Más detalles de arquitectura, respaldos, catálogo y mantenimiento en la **[guía técnica](docs/MAINTENANCE.md)**.

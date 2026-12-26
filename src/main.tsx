@@ -8,10 +8,12 @@ import { initAppUpdate } from './lib/appUpdate'
 import { initErrorLog } from './lib/errorLog'
 import { captureSharedText } from './lib/sharedText'
 import { captureInvite } from './lib/sharing'
+import { detectAndroidApp } from './lib/widgetLink'
 
 initErrorLog()
 captureSharedText()
 captureInvite()
+detectAndroidApp()
 initAppUpdate()
 applyTheme()
 

@@ -19,18 +19,18 @@ El usuario pidió hacer todos los puntos abiertos de `mejoras.md`, por tandas y 
 | 1. Mantenimiento | 3, 18, 28, 29 | Publicada en 1.10.1 |
 | 2. Backend | 8, 9, 16, 17, 25 | Publicada en 1.11.0 (17: falta el panel) |
 | 3. Producto | 13, 15, 19 | Publicada en 1.12.0 (15: solo parcial) |
-| 4. Listas compartidas y widget de Android | 12 | En la rama, **sin publicar** |
+| 4. Listas compartidas y app para Android | 12 | En la rama, **sin publicar** |
 | 5. Pruebas | 11 | **Pendiente** |
 
 Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin conexión).
 
 ## Lo que sigue
 
-### Tanda 4: listas compartidas (12) y widget
+### Tanda 4: listas compartidas (12) y app para Android
 
 - Decidido por el usuario: solo el dueño finaliza la compra y queda en su historial; el widget es para Android.
 - Diseño y límites conocidos: [MAINTENANCE.md](../MAINTENANCE.md#listas-compartidas).
-- Probado con PostgreSQL y PostgREST reales y dos cuentas. Sin probar: Realtime entre dos dispositivos y el widget en un teléfono real.
+- Probado con PostgreSQL y PostgREST reales y dos cuentas. Sin probar: Realtime entre dos dispositivos y la app con su widget en un teléfono real.
 
 ### Tanda 5: pruebas (11)
 
@@ -53,7 +53,7 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 - Comprobar a mano el 200 % de tamaño de letra, los anuncios con lector de pantalla y la pantalla encendida.
 - Las fotos del catálogo siguen con nombre fijo (`catalog/<id>.jpg`).
 - Confirmar si se mantiene la separación README / CHANGELOG / MAINTENANCE.
-- APK (31): la app sigue siendo la PWA; el único APK es el del widget (`android-widget/`).
+- APK (31): el usuario pidió la app para Android; es una TWA con widget (`android/`).
 
 ## Base de datos y herramientas
 
@@ -76,4 +76,4 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Siguiente acción
 
-- Publicar 1.13.0 con autorización: migraciones, `main`, secretos de firma y workflow del widget. Después, tanda 5.
+- Publicar 1.13.0 con autorización: migraciones, `main`, secretos de firma, workflow «App de Android» y `assetlinks.json` en `AlexPerez7.github.io`. Después, tanda 5.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { countWidgetLinks, createWidgetLink, removeWidgetLinks, WIDGET_APK_URL } from '../lib/widgetLink'
+import { inAndroidApp, countWidgetLinks, createWidgetLink, removeWidgetLinks, ANDROID_APK_URL } from '../lib/widgetLink'
 import { pluralize } from '../lib/format'
 import { showToast } from '../lib/toast'
 import { useOnlineStatus } from '../hooks/useOnlineStatus'
@@ -13,6 +13,7 @@ export function WidgetSheet({ userId, onClose }: { userId: string; onClose: () =
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const online = useOnlineStatus()
+  const installed = inAndroidApp()
 
   useEffect(() => {
     if (!online) return
@@ -36,18 +37,22 @@ export function WidgetSheet({ userId, onClose }: { userId: string; onClose: () =
   }
 
   return (
-    <BottomSheet title="Widget para Android" onClose={onClose}>
+    <BottomSheet title={installed ? 'Widget' : 'App y widget para Android'} onClose={onClose}>
       <div className={styles.content}>
-        <p className={styles.hint}>Muestra una lista en la pantalla de inicio del teléfono. Haz estos pasos en el teléfono donde quieras verla:</p>
+        <p className={styles.hint}>{installed
+          ? 'Muestra una lista en la pantalla de inicio de este teléfono:'
+          : 'La app para Android incluye un widget que muestra una lista en la pantalla de inicio. Haz estos pasos en el teléfono donde quieras usarla:'}</p>
         <ol className={styles.steps}>
+          {!installed && (
+            <li>
+              <p>Descarga e instala ListiApp. Android te pedirá permiso para instalar apps desde el navegador.</p>
+              <a className="btn btn-block" href={ANDROID_APK_URL}><Icon name="download" size={18} />Descargar</a>
+            </li>
+          )}
           <li>
-            <p>Descarga e instala la app del widget. Android te pedirá permiso para instalar apps desde el navegador.</p>
-            <a className="btn btn-block" href={WIDGET_APK_URL}><Icon name="download" size={18} />Descargar</a>
-          </li>
-          <li>
-            <p>Vincúlala con tu cuenta.</p>
+            <p>Vincula el widget con tu cuenta.</p>
             {link
-              ? <a className="btn btn-accent btn-block" href={link}>Abrir la app del widget</a>
+              ? <a className="btn btn-accent btn-block" href={link}>Continuar en la app</a>
               : <button type="button" className="btn btn-accent btn-block" disabled={busy || !online} onClick={() => void run(async () => {
                   setLink(await createWidgetLink())
                   setLinked((prev) => Math.min(prev + 1, 5))
