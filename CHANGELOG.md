@@ -2,6 +2,12 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## 1.14.2 — El aviso desaparece después de instalar
+
+Sin migraciones de Supabase.
+
+- La web le pregunta a Android qué versión de la app está instalada, así el aviso se quita aunque la pantalla no se haya vuelto a cargar.
+
 ## 1.14.1 — El aviso de app nueva se puede cerrar
 
 Sin migraciones de Supabase.

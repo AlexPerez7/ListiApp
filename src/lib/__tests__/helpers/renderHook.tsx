@@ -19,4 +19,4 @@ export async function renderHook<T>(useHook: () => T) {
 }
 
 /** Aplica cambios y espera a que la cola los envíe. */
-export const run = (change: () => unknown) => act(async () => { change() })
+export const run = (change: () => unknown) => act(async () => { await change() })

@@ -80,6 +80,9 @@ export default defineConfig(({ mode }) => {
         theme_color: '#4CAF93',
         background_color: '#F5F7F3',
         lang: 'es',
+        // Permite saber qué versión de la app para Android está instalada (ver apkUpdate.ts).
+        related_applications: [{ platform: 'play', id: 'io.github.alexperez7.listiapp', url: 'https://github.com/AlexPerez7/ListiApp/releases/latest' }],
+        prefer_related_applications: false,
         categories: ['shopping', 'productivity'],
         display: 'standalone',
         id: base,

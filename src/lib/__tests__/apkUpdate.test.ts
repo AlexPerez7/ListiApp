@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { detectAndroidApp, inAndroidApp, installedApkVersion } from '../widgetLink'
-import { checkApkUpdate, isNewerVersion, releaseVersion } from '../apkUpdate'
+import { checkApkUpdate, isNewerVersion, releaseVersion, useApkUpdate } from '../apkUpdate'
+import { renderHook, run } from './helpers/renderHook'
 
 afterEach(() => {
   sessionStorage.clear(); localStorage.clear(); vi.unstubAllGlobals()
@@ -38,6 +39,22 @@ describe('aviso de APK nuevo', () => {
     detectAndroidApp()
     await checkApkUpdate(true)
     expect(request).not.toHaveBeenCalled()
+  })
+
+  it('cree a Android antes que a la versión que llegó al abrir', async () => {
+    window.history.replaceState(null, '', '/?apk=1.0.2')
+    detectAndroidApp()
+    vi.stubGlobal('fetch', release('android-v1.0.3'))
+    let installed = '1.0.2'
+    vi.stubGlobal('navigator', { getInstalledRelatedApps: async () => [{ id: 'io.github.alexperez7.listiapp', version: installed }] })
+    const hook = await renderHook(() => useApkUpdate())
+    await run(() => checkApkUpdate(true))
+    expect(hook.current).toBe('1.0.3')
+    // Se instaló la nueva y la página siguió abierta.
+    installed = '1.0.3'
+    await run(() => checkApkUpdate())
+    expect(hook.current).toBeNull()
+    await hook.unmount()
   })
 
   it('en la app consulta como máximo cada varias horas, salvo que se pida', async () => {

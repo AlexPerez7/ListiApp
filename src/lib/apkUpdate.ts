@@ -2,7 +2,7 @@
 // esto solo cubre la parte nativa: se compara la versión instalada con la
 // última publicada en GitHub. Fuera de la app para Android no consulta nada.
 import { useSyncExternalStore } from 'react'
-import { installedApkVersion } from './widgetLink'
+import { ANDROID_PACKAGE, installedApkVersion } from './widgetLink'
 
 export const LATEST_RELEASE_API = 'https://api.github.com/repos/AlexPerez7/ListiApp/releases/latest'
 const CACHE_KEY = 'listiapp-apk-latest'
@@ -69,10 +69,29 @@ export function dismissApkNotice(): void {
   for (const listener of listeners) listener()
 }
 
+type RelatedAppsNavigator = Navigator & {
+  getInstalledRelatedApps?: () => Promise<{ id?: string; version?: string }[]>
+}
+
+/**
+ * Versión que Android dice tener instalada ahora. La que llega en la dirección
+ * queda vieja si, tras instalar, el teléfono retoma la página ya abierta.
+ * Requiere `related_applications` en el manifiesto web (ver vite.config.ts).
+ */
+async function deviceApkVersion(): Promise<string | null> {
+  try {
+    const apps = await (navigator as RelatedAppsNavigator).getInstalledRelatedApps?.()
+    return apps?.find((app) => app.id === ANDROID_PACKAGE)?.version || null
+  } catch {
+    return null
+  }
+}
+
 /** `force` ignora la última consulta guardada (botón «Buscar actualización»). */
 export async function checkApkUpdate(force = false): Promise<void> {
-  const installed = installedApkVersion()
-  if (!installed) return
+  const reported = installedApkVersion()
+  if (!reported) return
+  const installed = (await deviceApkVersion()) ?? reported
   const cached = readCache()
   if (cached) publish(cached.version, installed)
   if (!force && cached && Date.now() - cached.at < CHECK_INTERVAL_MS) return
@@ -86,6 +105,14 @@ export async function checkApkUpdate(force = false): Promise<void> {
   } catch {
     // Sin conexión o sin almacenamiento: se vuelve a intentar al abrir la app.
   }
+}
+
+/** Comprueba al abrir y al volver a la app (p. ej. después de instalar). */
+export function initApkUpdate(): void {
+  void checkApkUpdate()
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void checkApkUpdate()
+  })
 }
 
 function subscribe(listener: () => void): () => void {

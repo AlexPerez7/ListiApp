@@ -5,7 +5,7 @@ import App from './App.tsx'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { applyTheme } from './lib/prefs'
 import { initAppUpdate } from './lib/appUpdate'
-import { checkApkUpdate } from './lib/apkUpdate'
+import { initApkUpdate } from './lib/apkUpdate'
 import { initErrorLog } from './lib/errorLog'
 import { captureSharedText } from './lib/sharedText'
 import { captureInvite } from './lib/sharing'
@@ -16,7 +16,7 @@ captureSharedText()
 captureInvite()
 detectAndroidApp()
 initAppUpdate()
-void checkApkUpdate()
+initApkUpdate()
 applyTheme()
 
 createRoot(document.getElementById('root')!).render(
