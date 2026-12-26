@@ -36,7 +36,7 @@ y te ayuda a controlar cuánto gastas en cada compra.
 | 🧾 **Historial de compras** | «Finalizar compra» guarda una copia inmutable con precios y moneda; «Repetir compra» la convierte en una lista nueva. Puedes eliminar las que no quieras conservar. |
 | 🗂️ **Por pasillo** | Categorías que agrupan los ítems y se ordenan arrastrando, según tu recorrido por el súper. |
 | 📊 **Gastos** | Total por mes y por categoría, y el último precio que pagaste al agregar un producto. |
-| 🖼️ **Imágenes automáticas** | Un catálogo con más de 70 fotos de productos asigna una imagen a cada ítem según su nombre (o usa tu propia foto). |
+| 🎨 **Dibujos automáticos** | Más de 200 dibujos de alimentos, ropa, hogar, tecnología, farmacia y más: cada ítem recibe el suyo según su nombre (o usa tu propia foto). |
 | 📶 **Sin conexión** | Todo se guarda en el dispositivo; los cambios hechos offline se envían solos al reconectar, sin perder nada. |
 | 🔄 **Sincronizada** | Tus listas al día en todos tus dispositivos, en tiempo real. |
 | 🌗 **Claro y oscuro** | Tema automático, claro u oscuro, y elección de moneda. |
@@ -52,7 +52,7 @@ y te ayuda a controlar cuánto gastas en cada compra.
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/history.png" alt="Historial de compras finalizadas" width="240"><br><sub><b>Historial</b> de compras</sub></td>
-    <td align="center"><img src="docs/screenshots/products.png" alt="Catálogo de productos con imágenes" width="240"><br><sub><b>Catálogo</b> de productos</sub></td>
+    <td align="center"><img src="docs/screenshots/products.png" alt="Catálogo de productos con dibujos" width="240"><br><sub><b>Catálogo</b> de productos</sub></td>
     <td align="center"><img src="docs/screenshots/categories.png" alt="Categorías ordenables por pasillo" width="240"><br><sub><b>Categorías</b> por pasillo</sub></td>
   </tr>
   <tr>
@@ -80,7 +80,7 @@ Se abre a pantalla completa como una app nativa. Cuando hay una versión nueva a
 - **PWA:** [vite-plugin-pwa](https://vite-pwa-org.netlify.app) / Workbox, con caché completa para uso offline y actualizaciones a pedido.
 - **Backend:** [Supabase](https://supabase.com): Auth (correo y Google), PostgreSQL con RLS, Realtime y Storage para fotos.
 - **Arrastrar y ordenar:** [dnd-kit](https://dndkit.com).
-- **Calidad:** [Vitest](https://vitest.dev) (incluye pruebas de migraciones sobre PostgreSQL embebido con PGlite) y [oxlint](https://oxc.rs).
+- **Calidad:** [Vitest](https://vitest.dev) (incluye pruebas de migraciones sobre PostgreSQL embebido con PGlite), [Playwright](https://playwright.dev) y [oxlint](https://oxc.rs).
 - **Despliegue:** GitHub Actions → GitHub Pages.
 
 ## 🚀 Ejecutar tu propia instancia

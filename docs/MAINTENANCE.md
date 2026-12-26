@@ -28,7 +28,7 @@ Detalles internos de ListiApp. Volver al [README](../README.md) · Notas por ver
 
 - Los nuevos archivos usan el formato 4 e incluyen historial y moneda de cada lista: listas con presupuestos, cantidades numéricas, unidades y precios unitarios, categorías ordenadas, catálogo personal, tema, moneda, fotos recordadas y copias de las imágenes subidas. Las imágenes predeterminadas pertenecen a la app y no se duplican en el archivo.
 - La exportación requiere conexión y una cola sincronizada, sin cambios pendientes de revisión. Lee todos los datos por páginas; si una foto no puede descargarse, avisa y no genera un respaldo incompleto. El respaldo del servidor no reemplaza la copia local de los cambios que todavía no se guardaron.
-- Se siguen aceptando respaldos de formatos 1 y 2. El formato 1 solo tenía listas y enlaces de fotos: no puede recuperar un archivo que ya no exista. Los precios sin `unitPrice` siguen siendo totales; nunca se multiplican al importar.
+- Se siguen aceptando respaldos de los formatos 1 a 3. El formato 1 solo tenía listas y enlaces de fotos: no puede recuperar un archivo que ya no exista. Los precios sin `unitPrice` siguen siendo totales; nunca se multiplican al importar.
 - La importación agrega listas y categorías/productos que falten, conserva los existentes con el mismo nombre y aplica tema/moneda del archivo. Sube copias nuevas de las fotos a la cuenta actual. Repetir una importación duplica las listas.
 - Límite del archivo: 25 MB; cada foto embebida admite hasta aproximadamente 1 MB. Importar fotos requiere conexión.
 - Los respaldos contienen datos personales y fotos: guárdalos como cualquier otro archivo privado.
@@ -36,6 +36,7 @@ Detalles internos de ListiApp. Volver al [README](../README.md) · Notas por ver
 ## Catálogo y dependencias
 
 - `DEFAULT_PRODUCT_CATALOG` define el catálogo base. Las cuentas existentes pueden incorporar productos faltantes desde Productos, sin sobrescribir elecciones personales ni modificar la base manualmente.
+- Al agregar un ítem (`src/lib/itemSuggestions.ts`) se sugiere primero el producto escrito, luego los que contienen esa palabra y al final los parecidos. Tocar uno completa el nombre; si ya está completo, lo agrega. Lo pendiente en la lista no se sugiere.
 - Las coincidencias exactas tienen prioridad sobre los sinónimos conocidos (por ejemplo, banana/plátano y mantequilla/pasta de maní).
 - La dependencia `glob` de Workbox usa una versión corregida mediante `overrides`. Al actualizar Workbox, revisar si el override sigue siendo necesario y comprobar que el build PWA incluya todos los recursos.
 - Auditoría: sin alertas altas o moderadas. Persisten alertas bajas asociadas a `deepmerge` en la cadena de compilación de Workbox; no hay una versión parcheada compatible publicada. Revisar con `npm audit` antes de cada actualización; evitar `npm audit fix --force` sin evaluar sus cambios.
@@ -54,7 +55,7 @@ node scripts/generate-icons.mjs
 
 ## Capturas del README
 
-Las imágenes de [`docs/screenshots/`](screenshots/) se tomaron del servidor de desarrollo con datos de demostración ficticios (sin conexión a ningún proyecto de Supabase real), en un viewport de 390 × 844.
+Las imágenes de [`docs/screenshots/`](screenshots/) se toman con Playwright sobre la compilación y el Supabase falso de `e2e/fakeSupabase.ts`, con datos de demostración ficticios, en un viewport de 390 × 844 a escala 1,5. `hero.png` combina `home`, `list` y `list-dark`. Renuévalas si cambia el aspecto de esas pantallas.
 
 ## Cuenta, errores y fotos
 
@@ -79,8 +80,8 @@ Las imágenes de [`docs/screenshots/`](screenshots/) se tomaron del servidor de 
 
 - **Relación con el sitio:** Android exige `https://alexperez7.github.io/.well-known/assetlinks.json`, que vive en el repositorio `AlexPerez7.github.io` (`public/.well-known/`; se publica con Astro y GitHub Actions, así que no necesita `.nojekyll`). Sin él la app funciona, pero muestra la barra del navegador y los enlaces de invitación no se abren en ella. El workflow muestra el contenido exacto en su resumen.
 - **Widget:** no inicia sesión. Ajustes → «Widget» crea un código con `create_widget_link` y lo entrega con un `intent://` dirigido a la app. El código solo sirve para `widget_lists` (nombres de listas e ítems pendientes, sin precios ni fotos), en la base se guarda su hash y se anula con «Desvincular». Máximo 5 por cuenta.
-- **Actualización del widget:** cada 30 minutos (el mínimo de Android, que puede retrasarlo para ahorrar batería), al vincular y con su botón. Sin conexión muestra la última copia.
-- **Aviso de APK nuevo:** la app abre la web con `?apk=<versionName>` y `src/lib/apkUpdate.ts` la compara con la última *release* `android-v*` de GitHub (como máximo cada 6 horas). Sin ese dato se asume 1.0.1. Si el navegador ofrece `getInstalledRelatedApps` (necesita `related_applications` en el manifiesto web y `asset_statements` en el APK), esa versión tiene prioridad.
+- **Actualización del widget:** cada 30 minutos (el mínimo de Android, que puede retrasarlo para ahorrar batería), al vincular, con su botón y al instalar una versión nueva; abrir la app también lo redibuja. Sin conexión muestra la última copia. El otro botón cambia la lista que muestra.
+- **Aviso de APK nuevo:** la app abre la web con `?apk=<versionName>` y `src/lib/apkUpdate.ts` la compara con la última *release* `android-v*` de GitHub (como máximo cada 6 horas). Sin ese dato se asume 1.0.1. Si el navegador ofrece `getInstalledRelatedApps` (necesita `related_applications` en el manifiesto web y `asset_statements` en el APK), esa versión tiene prioridad y se vuelve a comprobar al regresar a la app (sin confirmar en un teléfono). Cerrar la franja o tocar «Descargar» la oculta para esa versión; Ajustes sigue ofreciendo la descarga.
 - **Compilar:** JDK 17 o superior y el SDK de Android 36: `cd android && ./gradlew testDebugUnitTest lintDebug assembleRelease`.
 - **Otra instancia:** cambia `alexperez7.github.io/ListiApp` en `strings.xml`, `shortcuts.xml` y `AndroidManifest.xml`, y las constantes de `src/lib/widgetLink.ts`.
 
@@ -94,7 +95,7 @@ Las imágenes de [`docs/screenshots/`](screenshots/) se tomaron del servidor de 
    En PowerShell, el segundo comando es `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\listiapp.jks"))`.
 2. En GitHub, crea los secretos `ANDROID_KEYSTORE_BASE64` (la salida anterior) y `ANDROID_KEYSTORE_PASSWORD` (la misma contraseña para el almacén y la clave).
 3. En versiones posteriores, sube `versionCode` y `versionName` en `android/app/build.gradle`.
-4. Ejecuta el workflow «App de Android» desde `main`. El botón de descarga usa la última *release* del repositorio: si algún día se publican otras, no las marques como *latest*.
+4. Ejecuta el workflow «App de Android» desde `main`. El botón de descarga usa la última *release* del repositorio: si algún día se publican otras, no las marques como *latest*. Si falla con un error 429 de Maven Central, espera un par de minutos y vuelve a ejecutar los trabajos fallidos.
 5. `assetlinks.json` ya está publicado. Solo hay que cambiarlo, con el contenido del resumen, si cambia la clave de firma.
 
 **Antes de publicar un APK, ábrelo en un teléfono o emulador.** Las pruebas usan Robolectric, que no detecta todos los errores de arranque: la 1.0.0 las pasó y se cerraba al abrirse. Sin aceleración por hardware, el emulador arranca con `ANDROID_I_WANT_MY_TCG=yes` y `-accel off` (tarda unos minutos); con la imagen `aosp_atd` las capturas salen en negro, pero `adb logcat -b crash` muestra los cierres.

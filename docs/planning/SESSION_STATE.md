@@ -6,55 +6,51 @@
 
 ## Repositorio
 
-- Publicado en `main` y en producción: web 1.16.1 y APK 1.0.5 (release `android-v1.0.5`), incluida la tanda 5 de pruebas. Verificar HEAD con Git.
-- Rama de trabajo: `claude/keen-cray-drl85y`. Sale de `main` y solo le agrega esta actualización de la documentación, sin fusionar: fusionarla vuelve a desplegar la web.
+- Publicado en `main` y en producción: web 1.16.1 y APK 1.0.5 (release `android-v1.0.5`). Verificar HEAD con Git.
+- Rama de trabajo: `claude/keen-cray-drl85y`. Sale de `main` y solo le agrega documentación y capturas, sin fusionar: fusionarla vuelve a desplegar la web, sin cambios visibles.
 - Lista de propuestas con lo hecho marcado: [mejoras.md](../../mejoras.md). Detalle por versión: [CHANGELOG.md](../../CHANGELOG.md).
 
-## Entregable activo
+## Estado del proyecto
 
-El usuario pidió hacer todos los puntos abiertos de `mejoras.md`, por tandas y con su OK antes de cada publicación. La tanda 5 está en `main`; el usuario confirmó que el APK 1.0.1 abre a pantalla completa.
+Las cinco tandas de `mejoras.md` están publicadas (1.10.1 a 1.13.0, más las pruebas). Después se publicó, el 2026-12-26:
 
-| Tanda | Puntos | Estado |
+| Versión | Qué incluye | Confirmado en el teléfono |
 |---|---|---|
-| 1. Mantenimiento | 3, 18, 28, 29 | Publicada en 1.10.1 |
-| 2. Backend | 8, 9, 16, 17, 25 | Publicada en 1.11.0 (17: falta el panel) |
-| 3. Producto | 13, 15, 19 | Publicada en 1.12.0 (15: solo parcial) |
-| 4. Listas compartidas y app para Android | 12 | Publicada en 1.13.0; falta probarla en teléfonos |
-| 5. Pruebas | 11 | Fusionada en `main` |
+| APK 1.0.1 a 1.0.3 | Pantalla completa, widget y su diseño | Sí |
+| Web 1.14.0 a 1.14.2 | Aviso de APK nuevo, que se puede cerrar, y consulta de la versión a Android | El aviso aparece; falta saber si se quita solo |
+| APK 1.0.4 | Botón para cambiar de lista en el widget | Aparece; falta saber si cambia la lista |
+| APK 1.0.5 | El widget se redibuja al actualizar la app | No |
+| Web 1.15.0 y 1.16.0 | 229 dibujos (153 nuevos y 76 del catálogo base) elegidos por el nombre | Se ven; faltan nombres por afinar |
+| Web 1.16.1 | Sugerencia del producto escrito («Pan») | No |
 
-Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin conexión).
+### Decisiones del usuario
 
-## Lo que sigue
+- Se mantiene la TWA: la web se actualiza sola y solo se instala otro APK si cambia la parte nativa.
+- Un solo estilo de imágenes: dibujos con contorno, con borde claro en modo oscuro. Sin búsqueda de fotos en internet (la API de Google cierra el 2027-01-01).
+- Solo el dueño de una lista compartida finaliza la compra, y queda en su historial.
 
-### Tanda 4: listas compartidas (12) y app para Android
+### Por confirmar
 
-- Decidido por el usuario: solo el dueño finaliza la compra y queda en su historial; el widget es para Android.
-- Diseño y límites conocidos: [MAINTENANCE.md](../MAINTENANCE.md#listas-compartidas).
-- Compartir se probó con PostgreSQL y PostgREST locales y dos cuentas.
-- El APK 1.0.0 se cerraba al abrirse en el teléfono del usuario. Corregido en 1.0.1: faltaba declarar `ManageDataLauncherActivity`. Se reprodujo y verificó en un emulador de Android 14; el usuario aún no confirma que abra en su teléfono.
-- `assetlinks.json` publicado en `AlexPerez7.github.io` (carpeta `public/.well-known/`); el servicio Digital Asset Links de Google responde `linked: true`.
-- **Sin probar en teléfonos reales:** pantalla completa sin barra del navegador, widget en la pantalla de inicio, invitación abierta en la app y Realtime entre dos dispositivos.
-
-### Web 1.14.0 y APK 1.0.2: aviso de APK nuevo (publicado)
-
-- El usuario decidió seguir con la TWA. La notificación «Se está ejecutando en Chrome» es normal.
-- El APK 1.0.2 no se probó en un teléfono ni en un emulador antes de publicar: falta la confirmación del usuario.
+- **Aviso de APK:** tras instalar la 1.0.3 y la 1.0.4 siguió apareciendo hasta reabrir la app. En la última captura ofrecía la 1.0.5, pero no se sabe si ya estaba instalada. Si no se quita al volver a la app, `getInstalledRelatedApps` no responde en ese teléfono. Propuesto, sin respuesta: mostrar en Ajustes la versión instalada; alternativa: que avise el propio APK.
+- **Widget:** la causa de que quedara en «Cargando…» tras la 1.0.4 es probable, no reproducida.
+- **Listas compartidas:** el usuario confirmó que funcionan con su mamá, que ya tiene la app. Sin probar: la invitación abierta en la app y Realtime entre dos dispositivos.
 
 ## Acciones manuales del usuario
 
-- Actualizar al APK 1.0.2 desde el aviso de la app y confirmar que abre. Probar el widget, una invitación y Realtime entre dos dispositivos. Si todo funciona, instalarlo en el teléfono de su mamá (Android), con la cuenta de ella, y enviarle la invitación.
+- Instalar la APK 1.0.5 y comprobar el aviso y el widget.
 - Confirmar que tiene respaldados `listiapp.jks` y su contraseña: sin ellos no se puede actualizar la app instalada.
 - Confirmar en Supabase que `list_members` está en la publicación `supabase_realtime` (la columna `tiempo_real` de la consulta de comprobación; las otras cuatro salieron en `true`).
 - Cerrar como falso positivo la alerta de GitGuardian del PR #49 (identificador inventado de una prueba).
 - Panel de Supabase → Authentication: longitud mínima 8, confirmación de correo y, si el plan lo permite, contraseñas filtradas. No usar `supabase config push`.
-- En el teléfono: probar la app sin conexión (modo avión), los accesos directos y «Compartir → ListiApp» (puede requerir reinstalar la PWA).
-- Comprobar que con la CSP (1.10.1) se ven las fotos y sincroniza.
+- En el teléfono: probar la app sin conexión (modo avión), los accesos directos y «Compartir → ListiApp».
+- Comprobar que con la CSP (1.10.1) se ven las fotos subidas y sincroniza.
 - Proteger `main` en GitHub para que exija el check de `ci.yml`.
 
 ## Pendientes menores
 
+- Sugerencias: al escribir «pa», «Zapatillas» puede salir antes que «Pan de molde», porque inicio y mitad de palabra pesan igual.
 - Al borrar una compra no se borran las fotos de sus ítems (se borran al eliminar la cuenta).
-- La primera carga sigue pesando unos 469 kB (15): solo se repartió en fragmentos.
+- La primera carga pesaba unos 469 kB en 1.12.0 (15): solo se repartió en fragmentos. Sin medir desde los dibujos.
 - Saltos mayores sin evaluar: TypeScript 7, PGlite 0.6, `@types/node` 26.
 - Validar las restricciones `not valid` de la migración `20261208120000` y revisar el Performance Advisor.
 - Comprobar a mano el 200 % de tamaño de letra, los anuncios con lector de pantalla y la pantalla encendida.
@@ -82,10 +78,4 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Siguiente acción
 
-- Web 1.15.0 publicada: 129 dibujos con contorno (estilo elegido por el usuario) y reconocimiento por nombre. Sin migración ni APK. Los nombres que fallen se agregan en `productDrawings.ts` o `productGuess.ts`.
-- Web 1.16.1 publicada: la sugerencia idéntica a lo escrito («Pan») ya aparece, y tocarla agrega el producto.
-- Web 1.16.0 publicada: los 76 íconos del catálogo base también son dibujos (el usuario no quiere mezclar).
-- Aviso de la APK 1.0.5: falta que el usuario diga si ya la instaló y si al reabrir desaparece.
-- APK 1.0.5 publicado: redibuja el widget al actualizar (con la 1.0.4 quedó en la plantilla inicial).
-- Con la 1.0.5 confirmar en el teléfono que el widget sigue funcionando y que el aviso desaparece solo tras instalar.
-- Confirmado por el usuario: widget vinculado, su mamá ya tiene la app y la lista compartida funciona. Se mantiene la TWA.
+- Preguntar por la APK 1.0.5 (aviso y widget) y por los productos sin dibujo o con uno equivocado. Los nombres se agregan en `words` de `groceryDrawings.ts` o `productDrawings.ts`.

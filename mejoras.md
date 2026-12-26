@@ -1,7 +1,7 @@
 # Mejoras propuestas — ListiApp
 
-> Análisis del 2026-12-08 sobre `main` (`9b76466`, versión 1.6.2). Lo marcado con ✅ ya está hecho y publicado (1.7.0 y 1.8.0, ver [CHANGELOG](CHANGELOG.md)); el resto sigue siendo una propuesta sin aprobar.
-> Estado verificado al escribirlo: `npm run lint` sin avisos, **97/97 pruebas** en verde (21 archivos) y `npm run build` correcto (precache PWA de 125 entradas, 843 KiB).
+> Análisis del 2026-12-08 sobre `main` (`9b76466`, versión 1.6.2). Actualizado el 2026-12-26 (versión 1.16.1): la columna Estado de la tabla manda sobre los textos de cada sección, que conservan el análisis original. Detalle por versión en el [CHANGELOG](CHANGELOG.md).
+> Estado verificado el 2026-12-08: `npm run lint` sin avisos, **97/97 pruebas** en verde (21 archivos) y `npm run build` correcto (precache PWA de 125 entradas, 843 KiB).
 
 Prioridad: **Alta** = riesgo real o ganancia grande con poco esfuerzo · **Media** = mejora clara · **Baja** = pulido u opcional.
 Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
@@ -20,8 +20,8 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 8 | ~~Versionar el bucket de Storage~~ (ya lo está; queda solo evaluar la privacidad) | Backend | Baja | M | Evaluado: se mantiene público (ver MAINTENANCE) |
 | 9 | Filtrar Realtime por usuario | Backend | Media | S | ✅ 1.11.0 |
 | 10 | Compactar la cola (fusionar cambios sobre la misma fila) | Sync | Media | M | ✅ 1.7.0 |
-| 11 | Pruebas de los hooks de datos y E2E con Playwright | Pruebas | Media | M–L | Hecho: hooks y dos E2E |
-| 12 | Listas compartidas (familia/pareja) | Producto | Media | L | Hecho en 1.13.0 |
+| 11 | Pruebas de los hooks de datos y E2E con Playwright | Pruebas | Media | M–L | ✅ Hooks y cuatro E2E |
+| 12 | Listas compartidas (familia/pareja) | Producto | Media | L | ✅ 1.13.0 |
 | 13 | Estadísticas de gasto e historial de precios | Producto | Media | M | ✅ 1.12.0 |
 | 14 | Borrar compras del historial | Producto | Media | S–M | ✅ 1.9.0 |
 | 15 | Reducir el bundle inicial (417 kB) | Rendimiento | Baja | M | Parcial 1.12.0: repartido en fragmentos |
@@ -40,7 +40,7 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 28 | Content Security Policy | Seguridad | Baja | S | ✅ 1.10.1 |
 | 29 | Moneda por defecto y lista de monedas duplicada en TS y SQL | Mantenibilidad | Baja | S | ✅ 1.10.1 (con prueba) |
 | 30 | Pantalla encendida durante la compra (Wake Lock) | Producto | Baja | S | ✅ 1.8.0 |
-| 31 | App Android en formato APK | Producto | Baja | M | Hecho en 1.13.0: TWA con widget |
+| 31 | App Android en formato APK | Producto | Baja | M | ✅ 1.13.0: TWA con widget |
 
 ---
 
@@ -57,7 +57,7 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 - `src/components/ListDetail.tsx` (596 líneas) junta lista, agrupado, drag & drop, panel de ítem y presupuesto: se puede dividir en subcomponentes.
 - `src/hooks/useShoppingLists.ts` (546): el mapeo de filas (`mapItem`, `itemToRow`, `applyItemChange`…) es lógica pura que podría vivir en `src/lib/` con pruebas unitarias, como piden las convenciones del proyecto.
 - `src/Workspace.tsx` (428): exportar e importar respaldos (`handleExport`/`handleImport`) se pueden sacar a un hook `useBackup`.
-- `src/lib/productIcons.tsx` (663): revisar si parte es un mapa de datos que se podría generar o cargar con lazy.
+- ✅ `src/lib/productIcons.tsx`: reemplazado en 1.16.0 por dibujos definidos como datos (`groceryDrawings.ts` y `productDrawings.ts`).
 
 ### 1.4 Mensajes técnicos al usuario — Baja, S
 `uploadItemImage` lanza `"<mensaje> [status] (path: userId/itemId.jpg)"`; si ese texto llega a un toast, muestra el ID del usuario y jerga técnica. Mejor un mensaje amable y dejar el detalle en `console.error`.
@@ -260,6 +260,6 @@ Durante la compra, el teléfono se bloquea entre un producto y otro. `navigator.
 2. ✅ Integridad del servidor: 11.1 y 11.3, juntas en una sola migración, con pruebas en PGlite.
 3. ✅ Robustez de la sincronización: 2.1, 2.3, 2.4 y 11.2, con sus pruebas.
 4. ✅ UX y accesibilidad rápidas: 11.5, 11.6, 11.7 y 11.11.
-5. Privacidad: 7.4 y 7.3.
-6. Offline a largo plazo: 2.2 junto con 11.4.
-7. Producto: 7.2 y después 7.1 (diseño previo).
+5. ✅ Privacidad: 7.4 y 7.3.
+6. ✅ Offline a largo plazo: 2.2 junto con 11.4.
+7. ✅ Producto: 7.2 y después 7.1.
