@@ -6,7 +6,7 @@
 
 ## Repositorio
 
-- Publicado en `main` y en producción: web 1.14.2 y APK 1.0.4 (release `android-v1.0.4`), incluida la tanda 5 de pruebas. Verificar HEAD con Git.
+- Publicado en `main` y en producción: web 1.14.2 y APK 1.0.5 (release `android-v1.0.5`), incluida la tanda 5 de pruebas. Verificar HEAD con Git.
 - Rama de trabajo: `claude/keen-cray-drl85y`. Sale de `main` y solo le agrega esta actualización de la documentación, sin fusionar: fusionarla vuelve a desplegar la web.
 - Lista de propuestas con lo hecho marcado: [mejoras.md](../../mejoras.md). Detalle por versión: [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -82,6 +82,6 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Siguiente acción
 
-- APK 1.0.5 en la rama, sin publicar: redibuja el widget al actualizar (con la 1.0.4 quedó en la plantilla inicial). Pedir el OK para publicar.
+- APK 1.0.5 publicado: redibuja el widget al actualizar (con la 1.0.4 quedó en la plantilla inicial).
 - Con la 1.0.5 confirmar en el teléfono que el widget sigue funcionando y que el aviso desaparece solo tras instalar.
 - Confirmado por el usuario: widget vinculado, su mamá ya tiene la app y la lista compartida funciona. Se mantiene la TWA.
