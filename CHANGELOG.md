@@ -6,6 +6,7 @@ Notas de publicación y de despliegue de cada versión. Volver al [README](READM
 
 Sin migraciones de Supabase.
 
+- APK 1.0.5: el widget ya no queda en «Cargando…» después de actualizar la app.
 - La web le pregunta a Android qué versión de la app está instalada, así el aviso se quita aunque la pantalla no se haya vuelto a cargar.
 
 ## 1.14.1 — El aviso de app nueva se puede cerrar

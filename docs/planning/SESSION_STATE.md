@@ -82,5 +82,6 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Siguiente acción
 
-- Web 1.14.2 publicada: usa `getInstalledRelatedApps` para saber la versión instalada. Sin probar en un teléfono: confirmar con el usuario que el aviso de la 1.0.4 desapareció. Si no, mover el aviso a la parte nativa.
+- APK 1.0.5 en la rama, sin publicar: redibuja el widget al actualizar (con la 1.0.4 quedó en la plantilla inicial). Pedir el OK para publicar.
+- Con la 1.0.5 confirmar en el teléfono que el widget sigue funcionando y que el aviso desaparece solo tras instalar.
 - Confirmado por el usuario: widget vinculado, su mamá ya tiene la app y la lista compartida funciona. Se mantiene la TWA.

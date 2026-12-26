@@ -24,7 +24,11 @@ public class ListWidget extends AppWidgetProvider {
     @Override
     public void onReceive(Context context, Intent intent) {
         if (ACTION_REFRESH.equals(intent.getAction())) refresh(context);
-        else super.onReceive(context, intent);
+        else if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
+            // Al instalar una versión nueva el widget puede quedar en la plantilla inicial, sin botones.
+            renderAll(context);
+            refresh(context);
+        } else super.onReceive(context, intent);
     }
 
     @Override

@@ -23,6 +23,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAppWidgetManager;
 import org.robolectric.util.ReflectionHelpers;
 
 @RunWith(RobolectricTestRunner.class)
@@ -139,6 +140,17 @@ public class WidgetTest {
         Intent opened = shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity();
         assertEquals(ChooseListActivity.class.getName(), opened.getComponent().getClassName());
         assertEquals(7, opened.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0));
+    }
+
+    @Test
+    public void seRedibujaAlActualizarLaApp() {
+        ShadowAppWidgetManager widgets = shadowOf(AppWidgetManager.getInstance(context));
+        int id = widgets.createWidget(ListWidget.class, R.layout.widget);
+        store.saveLink(Link.parse(valid()));
+        store.saveLists(LISTS);
+        store.assign(id, "l1");
+        new ListWidget().onReceive(context, new Intent(Intent.ACTION_MY_PACKAGE_REPLACED));
+        assertEquals("Súper", text(widgets.getViewFor(id), R.id.title));
     }
 
     @Test

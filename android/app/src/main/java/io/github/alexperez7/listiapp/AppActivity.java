@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Bundle;
 import com.google.androidbrowserhelper.trusted.LauncherActivity;
 
 /**
@@ -11,6 +12,13 @@ import com.google.androidbrowserhelper.trusted.LauncherActivity;
  * navegador del teléfono, que aporta la sesión, el modo sin conexión y las actualizaciones.
  */
 public class AppActivity extends LauncherActivity {
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        // Por si el widget quedó sin dibujar (p. ej. tras actualizar la app).
+        ListWidget.renderAll(this);
+    }
+
     /** La web usa la versión para avisar cuando hay un APK más nuevo. */
     @Override
     protected Uri getLaunchingUrl() {
