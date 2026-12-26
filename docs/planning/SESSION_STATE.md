@@ -6,7 +6,7 @@
 
 ## Repositorio
 
-- Publicado en `main` y en producción: web 1.14.2 y APK 1.0.5 (release `android-v1.0.5`), incluida la tanda 5 de pruebas. Verificar HEAD con Git.
+- Publicado en `main` y en producción: web 1.15.0 y APK 1.0.5 (release `android-v1.0.5`), incluida la tanda 5 de pruebas. Verificar HEAD con Git.
 - Rama de trabajo: `claude/keen-cray-drl85y`. Sale de `main` y solo le agrega esta actualización de la documentación, sin fusionar: fusionarla vuelve a desplegar la web.
 - Lista de propuestas con lo hecho marcado: [mejoras.md](../../mejoras.md). Detalle por versión: [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -82,7 +82,7 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Siguiente acción
 
-- Web 1.15.0 en la rama, sin publicar: 129 dibujos con contorno (estilo elegido por el usuario) y reconocimiento por nombre. Sin migración ni APK. Pedir el OK para publicar.
+- Web 1.15.0 publicada: 129 dibujos con contorno (estilo elegido por el usuario) y reconocimiento por nombre. Sin migración ni APK. Los nombres que fallen se agregan en `productDrawings.ts` o `productGuess.ts`.
 - Por decidir: redibujar también las 74 fotos del catálogo. Las búsquedas de fotos en internet quedaron descartadas por ahora.
 - APK 1.0.5 publicado: redibuja el widget al actualizar (con la 1.0.4 quedó en la plantilla inicial).
 - Con la 1.0.5 confirmar en el teléfono que el widget sigue funcionando y que el aviso desaparece solo tras instalar.
