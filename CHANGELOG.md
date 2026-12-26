@@ -2,6 +2,16 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## 1.13.0 — Listas compartidas y app para Android
+
+Las migraciones `supabase/migrations/20261226120000_shared_lists.sql` y `supabase/migrations/20261226130000_widget_links.sql` ya están aplicadas en producción (26-12-2026, desde el SQL Editor).
+
+- Compartir una lista con un enlace de invitación (vence a los 7 días y se puede desactivar). Quien entra con su cuenta ve la lista y agrega, edita, marca y ordena sus ítems. Hasta 20 personas por lista.
+- Solo quien creó la lista puede renombrarla, cambiar el presupuesto, eliminarla y finalizar la compra, que queda en su historial. Al finalizar, la lista desaparece para los demás.
+- El dueño ve quién tiene acceso y puede quitar a alguien; eso también anula el enlace. Los invitados pueden salir de la lista.
+- Las listas compartidas se agrupan con las categorías de quien las creó.
+- App para Android (`android/`): ListiApp a pantalla completa, con los enlaces de invitación abiertos en la app y un widget que muestra una lista en la pantalla de inicio. Se descarga desde Ajustes y se publica con el workflow «App de Android».
+
 ## 1.12.0 — Gastos y atajos
 
 Sin migraciones de Supabase.

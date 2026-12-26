@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { authRedirectUrl, supabase } from '../lib/supabaseClient'
 import { describeAuthError } from '../lib/authErrors'
+import { readInvite } from '../lib/sharing'
 import { Icon } from './Icon'
 import { Logo } from './Logo'
 import styles from './Auth.module.css'
@@ -27,6 +28,7 @@ export function Auth() {
   const [error, setError] = useState<string | null>(null)
   const [infoMessage, setInfoMessage] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [invited] = useState(() => readInvite() !== null)
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -88,7 +90,7 @@ export function Auth() {
       <div className={styles.hero}>
         <Logo size={72} className={styles.logo} />
         <h1 className={styles.title}>ListiApp</h1>
-        <p className={styles.subtitle}>{SUBTITLES[mode]}</p>
+        <p className={styles.subtitle}>{invited && mode !== 'forgot' ? 'Te invitaron a una lista: entra o crea tu cuenta para verla' : SUBTITLES[mode]}</p>
       </div>
 
       <div className={styles.card}>

@@ -1,0 +1,58 @@
+.content,
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.content {
+  gap: 20px;
+}
+
+.hint {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.error {
+  font-size: 0.875rem;
+  color: var(--color-danger);
+}
+
+.members,
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps {
+  gap: 12px;
+  padding-left: 22px;
+  list-style: decimal;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.memberName {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.steps p {
+  margin-bottom: 8px;
+}
+
+.steps a {
+  text-decoration: none;
+}

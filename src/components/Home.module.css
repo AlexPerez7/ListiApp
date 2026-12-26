@@ -63,6 +63,15 @@
   color: var(--color-text-secondary);
 }
 
+.cardShared {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
 .cardMetaDone {
   color: var(--color-primary-strong);
   font-weight: 600;

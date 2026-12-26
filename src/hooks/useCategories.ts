@@ -11,10 +11,11 @@ function byPosition(a: Category, b: Category): number {
   return a.position - b.position
 }
 
-export async function fetchCategories(): Promise<Category[] | null> {
+export async function fetchCategories(userId: string): Promise<Category[] | null> {
   try {
+    // También se pueden leer las categorías de quien comparte una lista: acá no van.
     return (await readAllPages<Category>((from, to) => supabase.from('categories')
-      .select(COLUMNS).order('id').range(from, to))).sort(byPosition)
+      .select(COLUMNS).eq('user_id', userId).order('id').range(from, to))).sort(byPosition)
   } catch (error) {
     console.error('Error al cargar categorías:', error)
     return null
@@ -52,7 +53,7 @@ export function useCategories(userId: string) {
   const { data: categories, setData: setCategories, loading } = useSyncedCollection<Category>({
     userId,
     name: 'categories',
-    fetchAll: fetchCategories,
+    fetchAll: () => fetchCategories(userId),
     realtime: REALTIME,
     afterFirstFetch: seedIfEmpty,
   })

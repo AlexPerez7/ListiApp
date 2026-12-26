@@ -21,7 +21,7 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 9 | Filtrar Realtime por usuario | Backend | Media | S | ✅ 1.11.0 |
 | 10 | Compactar la cola (fusionar cambios sobre la misma fila) | Sync | Media | M | ✅ 1.7.0 |
 | 11 | Pruebas de los hooks de datos y E2E con Playwright | Pruebas | Media | M–L |  |
-| 12 | Listas compartidas (familia/pareja) | Producto | Media | L |  |
+| 12 | Listas compartidas (familia/pareja) | Producto | Media | L | Hecho en 1.13.0 |
 | 13 | Estadísticas de gasto e historial de precios | Producto | Media | M | ✅ 1.12.0 |
 | 14 | Borrar compras del historial | Producto | Media | S–M | ✅ 1.9.0 |
 | 15 | Reducir el bundle inicial (417 kB) | Rendimiento | Baja | M | Parcial 1.12.0: repartido en fragmentos |
@@ -40,7 +40,7 @@ Esfuerzo: S (horas) · M (1–2 días) · L (varios días).
 | 28 | Content Security Policy | Seguridad | Baja | S | ✅ 1.10.1 |
 | 29 | Moneda por defecto y lista de monedas duplicada en TS y SQL | Mantenibilidad | Baja | S | ✅ 1.10.1 (con prueba) |
 | 30 | Pantalla encendida durante la compra (Wake Lock) | Producto | Baja | S | ✅ 1.8.0 |
-| 31 | App Android en formato APK | Producto | Baja | M | Descartada: seguimos con la PWA |
+| 31 | App Android en formato APK | Producto | Baja | M | Hecho en 1.13.0: TWA con widget |
 
 ---
 

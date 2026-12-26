@@ -12,6 +12,8 @@ interface RealtimeSource<T> {
   /** La tabla tiene `user_id`: Realtime solo envía los cambios de esta cuenta. */
   byUser?: boolean
   apply: (prev: T[], payload: RealtimePayload) => T[]
+  /** El aviso no trae los datos necesarios: hay que volver a leer del servidor. */
+  refetchOn?: (payload: RealtimePayload) => boolean
 }
 
 interface Options<T> {
@@ -110,6 +112,13 @@ export function useSyncedCollection<T>(options: Options<T>) {
       if (activeRef.current) setLoading(false)
     })
 
+    let debounce: number | undefined
+    const refetchSoon = () => {
+      window.clearTimeout(debounce)
+      retriesRef.current = 0
+      debounce = window.setTimeout(() => void refetch(), 400)
+    }
+
     let channel = supabase.channel(`sync-${name}-${userId}`)
     for (const source of optionsRef.current.realtime) {
       const receive = (payload: RealtimePayload) => {
@@ -121,6 +130,7 @@ export function useSyncedCollection<T>(options: Options<T>) {
           return
         }
         setData((prev) => source.apply(prev, payload))
+        if (source.refetchOn?.(payload)) refetchSoon()
       }
       const target = { schema: 'public', table: source.table }
       if (source.byUser) {
@@ -135,13 +145,6 @@ export function useSyncedCollection<T>(options: Options<T>) {
       }
     }
     channel.subscribe()
-
-    let debounce: number | undefined
-    const refetchSoon = () => {
-      window.clearTimeout(debounce)
-      retriesRef.current = 0
-      debounce = window.setTimeout(() => void refetch(), 400)
-    }
 
     const unsubscribeOutbox = subscribeOutbox(() => {
       if (getPendingCount() === 0 && missedEventsRef.current) refetchSoon()

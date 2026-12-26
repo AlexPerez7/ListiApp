@@ -24,7 +24,7 @@ Antes de dar un cambio por terminado: `npm run lint && npm test && npm run build
 1. **Claves de Supabase:** en `VITE_*` solo claves `sb_publishable_…` o `anon`. Nunca `secret`/`service_role` en el frontend; las administrativas van en `.env.admin.local` sin prefijo `VITE_`. No leas ni muestres el contenido de `.env`.
 2. **Base de datos:** todo cambio de esquema es una migración nueva (`supabase migration new <nombre>`) en `supabase/migrations/`, idempotente y con RLS. No edites migraciones ya publicadas ni `supabase/schema.sql` (solo historial). Añade pruebas de migración en PGlite como `historyMigration.test.ts`.
 3. **Compatibilidad con clientes antiguos:** las columnas nuevas son opcionales; no elimines columnas en uso (p. ej. `price` se mantiene como subtotal mediante trigger).
-4. **Sin pérdida de datos offline:** toda escritura pasa por la cola `src/lib/outbox.ts` (optimista, ordenada, persistente). No escribas a Supabase saltándote la cola; no descartes cambios rechazados sin acción explícita del usuario; no borres la cola ni la caché local de otros usuarios.
+4. **Sin pérdida de datos offline:** toda escritura pasa por la cola `src/lib/outbox.ts` (optimista, ordenada, persistente). No escribas a Supabase saltándote la cola; no descartes cambios rechazados sin acción explícita del usuario; no borres la cola ni la caché local de otros usuarios. Excepción: conceder o quitar acceso a una lista (`src/lib/sharing.ts`).
 5. **Respaldos:** el formato actual es 4 (`src/lib/backup.ts`). Un formato nuevo debe seguir importando los formatos 1–4; nunca reinterpretes precios totales como unitarios.
 6. **Moneda:** nunca conviertas importes entre monedas; listas y compras guardan su propia moneda.
 7. **Historial:** las compras finalizadas son inmutables (RPC `finish_purchase`).
@@ -33,6 +33,7 @@ Antes de dar un cambio por terminado: `npm run lint && npm test && npm run build
 
 - `src/App.tsx` sesión · `src/Workspace.tsx` datos y navegación · `src/components/` pantallas (CSS Modules por componente) · `src/hooks/` colecciones sincronizadas (`useSyncedCollection`) y rutas por hash (`useRoute`) · `src/lib/` lógica pura (cola, respaldos, precios, búsqueda, catálogo).
 - Pruebas en `src/lib/__tests__/`. La lógica nueva va en `src/lib/` con pruebas unitarias.
+- `android/`: app para Android (Java): la web publicada a pantalla completa (TWA) y el widget nativo, con su propio workflow. Los cambios de la web no requieren publicar otro APK.
 - Detalle completo en [docs/MAINTENANCE.md](docs/MAINTENANCE.md#arquitectura).
 
 ## Catálogo de productos

@@ -36,6 +36,7 @@ import { ItemThumb } from './ItemThumb'
 import { AddItemSheet, EditItemSheet } from './ItemSheet'
 import { CurrencySheet, FinishPurchaseSheet } from './FinishPurchaseSheet'
 import { BudgetSheet } from './BudgetSheet'
+import { ShareSheet } from './ShareSheet'
 import { itemTotal, QUANTITY_UNITS, sumItemTotals } from '../lib/pricing'
 import { budgetSummary } from '../lib/budget'
 import { matchesProductSearch } from '../lib/search'
@@ -65,7 +66,9 @@ interface ListDetailProps {
   onDuplicate: () => void
   onToggleTemplate: () => void
   onUseTemplate: () => void
+  /** Elimina la lista, o sale de ella si es de otra persona. */
   onDeleteList: () => void
+  onSharingChanged: () => void
 }
 
 interface ItemGroup {
@@ -138,14 +141,18 @@ export function ListDetail({
   onToggleTemplate,
   onUseTemplate,
   onDeleteList,
+  onSharingChanged,
 }: ListDetailProps) {
   const preferences = usePrefs()
+  // En una lista de otra persona solo se editan los ítems.
+  const owned = !list.sharedWithMe
+  const [sharing, setSharing] = useState(false)
   const currency = list.currency ?? preferences.currency
   const [currencyAction, setCurrencyAction] = useState<(() => void) | null>(null)
   const [finishing, setFinishing] = useState(false)
   const displayMoney = (amount: number) => list.currency ? formatPrice(amount, list.currency) : `${amount.toLocaleString('es-CL')} (moneda por confirmar)`
   function withCurrency(action: () => void) {
-    if (list.currency) action()
+    if (list.currency || !owned) action()
     else setCurrencyAction(() => action)
   }
   const [query, setQuery] = useState('')
@@ -210,7 +217,13 @@ export function ListDetail({
     [pendingGroups, onReorderItems],
   )
 
-  async function handleShare() {
+  function handleShare() {
+    // Se confirma antes la moneda: solo el dueño puede hacerlo.
+    if (owned && !list.isTemplate) withCurrency(() => setSharing(true))
+    else void shareText()
+  }
+
+  async function shareText() {
     const text = buildShareText(list)
     if (navigator.share) {
       try {
@@ -238,9 +251,13 @@ export function ListDetail({
   }
 
   const menuActions = [
-    { label: 'Renombrar', icon: 'edit' as const, onSelect: () => setRenaming(true) },
-    { label: list.budget === undefined ? 'Definir presupuesto' : 'Editar presupuesto', icon: 'coins' as const, onSelect: () => withCurrency(() => setEditingBudget(true)) },
-    { label: 'Compartir', icon: 'share' as const, onSelect: () => void handleShare() },
+    ...(owned
+      ? [
+          { label: 'Renombrar', icon: 'edit' as const, onSelect: () => setRenaming(true) },
+          { label: list.budget === undefined ? 'Definir presupuesto' : 'Editar presupuesto', icon: 'coins' as const, onSelect: () => withCurrency(() => setEditingBudget(true)) },
+        ]
+      : []),
+    { label: owned && !list.isTemplate ? 'Compartir' : 'Enviar como texto', icon: 'share' as const, onSelect: handleShare },
     ...(wakeLockSupported && !list.isTemplate
       ? [{ label: keepAwake ? 'Dejar que la pantalla se apague' : 'Mantener la pantalla encendida', icon: 'sun' as const, onSelect: () => setKeepAwake((prev) => !prev) }]
       : []),
@@ -251,12 +268,16 @@ export function ListDetail({
         ]
       : []),
     { label: 'Duplicar lista', icon: 'duplicate' as const, onSelect: onDuplicate },
-    {
-      label: list.isTemplate ? 'Quitar de plantillas' : 'Guardar como plantilla',
-      icon: 'bookmark' as const,
-      onSelect: onToggleTemplate,
-    },
-    { label: 'Eliminar lista', icon: 'trash' as const, danger: true, onSelect: onDeleteList },
+    ...(owned
+      ? [
+          {
+            label: list.isTemplate ? 'Quitar de plantillas' : 'Guardar como plantilla',
+            icon: 'bookmark' as const,
+            onSelect: onToggleTemplate,
+          },
+          { label: 'Eliminar lista', icon: 'trash' as const, danger: true, onSelect: onDeleteList },
+        ]
+      : [{ label: 'Salir de la lista', icon: 'logout' as const, danger: true, onSelect: onDeleteList }]),
   ]
 
   return (
@@ -265,10 +286,14 @@ export function ListDetail({
         <button type="button" className="icon-btn icon-btn-surface" onClick={onBack} aria-label="Volver a mis listas">
           <Icon name="back" />
         </button>
-        <button type="button" className={styles.titleButton} onClick={() => setRenaming(true)}>
-          <h1 className={styles.title}>{list.name}</h1>
-        </button>
-        <button type="button" className="icon-btn" aria-label="Compartir lista" onClick={() => void handleShare()}>
+        {owned ? (
+          <button type="button" className={styles.titleButton} onClick={() => setRenaming(true)}>
+            <h1 className={styles.title}>{list.name}</h1>
+          </button>
+        ) : (
+          <div className={styles.titleStatic}><h1 className={styles.title}>{list.name}</h1></div>
+        )}
+        <button type="button" className="icon-btn" aria-label={owned && !list.isTemplate ? 'Compartir lista' : 'Enviar lista como texto'} onClick={handleShare}>
           <Icon name="share" />
         </button>
         <button type="button" className="icon-btn" aria-label="Más opciones" onClick={() => setMenuOpen(true)}>
@@ -276,13 +301,21 @@ export function ListDetail({
         </button>
       </header>
 
+      {(list.sharedWithMe || (list.memberIds?.length ?? 0) > 0) && (
+        <p className={styles.sharedNote}>
+          <Icon name="users" size={16} />
+          {list.sharedWithMe
+            ? 'Compartida contigo. Solo quien la creó puede finalizar la compra.'
+            : `Compartida con ${pluralize(list.memberIds!.length, 'persona', 'personas')}`}
+        </p>
+      )}
       {keepAwake && (
         <p role="status">
           {screenAwake ? 'La pantalla seguirá encendida mientras compras.' : 'Activando la pantalla encendida…'}{' '}
           <button type="button" className="chip" onClick={() => setKeepAwake(false)}>Desactivar</button>
         </p>
       )}
-      {!list.currency && <p role="status">Moneda por confirmar. <button type="button" className="chip" onClick={() => withCurrency(() => {})}>Confirmar moneda</button></p>}
+      {!list.currency && owned && <p role="status">Moneda por confirmar. <button type="button" className="chip" onClick={() => withCurrency(() => {})}>Confirmar moneda</button></p>}
       {list.isTemplate && (
         <div className={styles.templateBanner}>
           <Icon name="bookmark" size={18} filled />
@@ -329,11 +362,11 @@ export function ListDetail({
         </section>
       )}
 
-      {!list.isTemplate && (
+      {!list.isTemplate && (owned || list.budget !== undefined) && (
         <section className={`${styles.summary} ${budget.projectedRemaining !== undefined && budget.projectedRemaining < 0 ? styles.budgetExceeded : ''}`} aria-label="Presupuesto">
           <div className={styles.summaryTop}>
             <strong>{list.budget === undefined ? 'Presupuesto' : formatPrice(list.budget, list.budgetCurrency ?? currency)}</strong>
-            <button type="button" className="chip" onClick={() => withCurrency(() => setEditingBudget(true))}>{list.budget === undefined ? 'Definir' : 'Editar'}</button>
+            {owned && <button type="button" className="chip" onClick={() => withCurrency(() => setEditingBudget(true))}>{list.budget === undefined ? 'Definir' : 'Editar'}</button>}
           </div>
           {list.budget !== undefined && !budget.matchesCurrency ? (
             <p>El presupuesto está en {list.budgetCurrency}. Edita el presupuesto para compararlo con la moneda de la lista.</p>
@@ -350,7 +383,8 @@ export function ListDetail({
       )}
       {currencyAction && <CurrencySheet list={list} onClose={() => setCurrencyAction(null)} onSave={(value) => { onSetCurrency(value); currencyAction(); setCurrencyAction(null) }} />}
       {finishing && <FinishPurchaseSheet list={list} onClose={() => setFinishing(false)} onFinish={onFinish} />}
-      {!list.isTemplate && doneCount > 0 && <button type="button" className="btn btn-primary" style={{ width: '100%', marginBottom: 16 }} onClick={() => setFinishing(true)}><Icon name="check" size={18} />Finalizar compra</button>}
+      {owned && !list.isTemplate && doneCount > 0 && <button type="button" className="btn btn-primary" style={{ width: '100%', marginBottom: 16 }} onClick={() => setFinishing(true)}><Icon name="check" size={18} />Finalizar compra</button>}
+      {sharing && <ShareSheet list={list} onShareText={() => void shareText()} onChanged={onSharingChanged} onClose={() => setSharing(false)} />}
       {editingBudget && <BudgetSheet list={list} onSave={onSetBudget} onClose={() => setEditingBudget(false)} />}
 
       {totalCount >= SEARCH_MIN_ITEMS && (

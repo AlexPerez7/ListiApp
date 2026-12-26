@@ -54,3 +54,35 @@ Las imágenes de [`docs/screenshots/`](screenshots/) se tomaron del servidor de 
 - **Realtime:** en las tablas con `user_id` se filtran altas y cambios; los borrados no admiten filtro y `items` no tiene `user_id` (lo limita RLS).
 - **Fotos:** el bucket `item-images` es público a propósito. Las rutas llevan identificadores aleatorios y un bucket privado con URL firmadas rompería las URL guardadas y el uso sin conexión. Quien tenga el enlace exacto puede ver la foto.
 - **Autenticación (panel de Supabase, no en el repositorio):** longitud mínima 8, confirmación de correo activada y, si el plan lo permite, protección contra contraseñas filtradas. No uses `supabase config push`: `config.toml` es la configuración local.
+
+## Listas compartidas
+
+- **Tablas:** `list_members` (quién tiene acceso, con el nombre que cada persona eligió) y `list_invites` (un enlace por lista). Las altas solo pasan por `create_list_invite` y `join_list`; el cliente nunca inserta en esas tablas.
+- **Permisos:** los miembros leen la lista y editan sus ítems; todo lo demás es del dueño. Lo impone RLS, la interfaz solo oculta los botones. Las políticas usan `my_shared_lists()` y `my_shared_owners()` (`security definer`) para no entrar en recursión.
+- **Categorías:** los miembros pueden leer todas las categorías del dueño y la lista se agrupa con ellas (`sharedCategories`). Un trigger descarta la categoría de otra persona. Al copiar una lista ajena se asocian por nombre a las propias.
+- **Excepción a la cola:** invitar, unirse y quitar a alguien (`src/lib/sharing.ts`) van directo al servidor, porque conceden o quitan acceso y necesitan respuesta. Editar ítems y salir de una lista sí pasan por la cola; si se pierde el acceso con cambios pendientes, quedan en «Cambios por revisar».
+- **Realtime:** `lists` ya no se filtra por usuario, porque los cambios de una lista compartida llevan el id de su dueño; RLS limita lo que llega. Borrar una membresía es lo que avisa a cada dispositivo para quitar la lista.
+- **Límites conocidos:** la foto que sube un invitado vive en su carpeta: si elimina su cuenta deja de verse, y si el dueño borra el ítem el archivo queda sin borrar. Los respaldos solo incluyen listas propias. «Deshacer» al eliminar una lista compartida la recupera sin los accesos.
+
+## App para Android
+
+`android/` contiene una Trusted Web Activity: abre la web publicada a pantalla completa con el navegador del teléfono, así que comparte su sesión, funciona sin conexión y recibe las versiones nuevas sin reinstalar. Solo hay que publicar otro APK si cambia algo dentro de `android/`. Incluye el widget, que una PWA no puede ofrecer.
+
+- **Relación con el sitio:** Android exige `https://alexperez7.github.io/.well-known/assetlinks.json`, que vive en el repositorio `AlexPerez7.github.io` (con un archivo `.nojekyll`, o GitHub Pages omite la carpeta). Sin él la app funciona, pero muestra la barra del navegador y los enlaces de invitación no se abren en ella. El workflow muestra el contenido exacto en su resumen.
+- **Widget:** no inicia sesión. Ajustes → «Widget» crea un código con `create_widget_link` y lo entrega con un `intent://` dirigido a la app. El código solo sirve para `widget_lists` (nombres de listas e ítems pendientes, sin precios ni fotos), en la base se guarda su hash y se anula con «Desvincular». Máximo 5 por cuenta.
+- **Actualización del widget:** cada 30 minutos (el mínimo de Android, que puede retrasarlo para ahorrar batería), al vincular y con su botón. Sin conexión muestra la última copia.
+- **Compilar:** JDK 17 o superior y el SDK de Android 36: `cd android && ./gradlew testDebugUnitTest lintDebug assembleRelease`.
+- **Otra instancia:** cambia `alexperez7.github.io/ListiApp` en `strings.xml`, `shortcuts.xml` y `AndroidManifest.xml`, y las constantes de `src/lib/widgetLink.ts`.
+
+### Publicar el APK
+
+1. **Firma (una sola vez).** Android solo actualiza una app firmada con la misma clave. Guarda el archivo y la contraseña en un lugar seguro: si se pierden, hay que desinstalar y volver a instalar. No subas el `.jks` al repositorio.
+   ```bash
+   keytool -genkeypair -keystore listiapp.jks -alias listiapp -keyalg RSA -keysize 4096 -validity 10000
+   base64 -w0 listiapp.jks
+   ```
+   En PowerShell, el segundo comando es `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\listiapp.jks"))`.
+2. En GitHub, crea los secretos `ANDROID_KEYSTORE_BASE64` (la salida anterior) y `ANDROID_KEYSTORE_PASSWORD` (la misma contraseña para el almacén y la clave).
+3. En versiones posteriores, sube `versionCode` y `versionName` en `android/app/build.gradle`.
+4. Ejecuta el workflow «App de Android» desde `main`. El botón de descarga usa la última *release* del repositorio: si algún día se publican otras, no las marques como *latest*.
+5. La primera vez, copia el `assetlinks.json` del resumen a `AlexPerez7.github.io`.

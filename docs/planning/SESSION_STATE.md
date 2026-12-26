@@ -2,35 +2,35 @@
 
 > Estado **declarado**, no autorización. Antes de actuar, contrástalo con `git status`, la rama y HEAD; si difieren, prevalece lo verificado. Instrucciones: [CLAUDE.md](../../CLAUDE.md).
 
-**Actualizado:** 2026-12-22
+**Actualizado:** 2026-12-26
 
 ## Repositorio
 
-- Rama: `main`, sincronizada con `origin/main`.
-- Último cambio publicado: release 1.12.0 (verificar HEAD con Git). Versión en `package.json`: 1.12.0.
+- Rama de trabajo: `claude/keen-cray-drl85y` (1.13.0, publicación autorizada: verificar `main` con Git).
+- Último cambio publicado: verificar HEAD de `main` con Git.
 - Lista de propuestas con lo hecho marcado: [mejoras.md](../../mejoras.md). Detalle por versión: [CHANGELOG.md](../../CHANGELOG.md).
 
 ## Entregable activo
 
-El usuario pidió hacer todos los puntos abiertos de `mejoras.md`, por tandas y con su OK antes de cada publicación. Sesión pausada tras la tanda 3; no hay trabajo sin confirmar.
+El usuario pidió hacer todos los puntos abiertos de `mejoras.md`, por tandas y con su OK antes de cada publicación. Tanda 4 y widget terminados; publicación autorizada.
 
 | Tanda | Puntos | Estado |
 |---|---|---|
 | 1. Mantenimiento | 3, 18, 28, 29 | Publicada en 1.10.1 |
 | 2. Backend | 8, 9, 16, 17, 25 | Publicada en 1.11.0 (17: falta el panel) |
 | 3. Producto | 13, 15, 19 | Publicada en 1.12.0 (15: solo parcial) |
-| 4. Listas compartidas | 12 | **Pendiente** |
+| 4. Listas compartidas y app para Android | 12 | Publicación autorizada en 1.13.0 |
 | 5. Pruebas | 11 | **Pendiente** |
 
 Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin conexión).
 
 ## Lo que sigue
 
-### Tanda 4: listas compartidas (12)
+### Tanda 4: listas compartidas (12) y app para Android
 
-- **Decidido:** se comparte una lista concreta mediante un enlace de invitación; quien entra puede ver y editar sus ítems.
-- Sin diseñar. Conviene un ADR corto antes de escribir código. Puntos a resolver: tabla de miembros e invitaciones (caducidad, revocación), RLS de `lists`/`items`, Realtime de ítems, fotos (carpeta por usuario), categorías y catálogo (son de cada persona), «Finalizar compra» (¿quién la guarda?), borrado de cuenta del dueño, y que la cola trate como rechazo la pérdida de acceso.
-- Requiere migraciones: aplicarlas antes de publicar y solo con autorización.
+- Decidido por el usuario: solo el dueño finaliza la compra y queda en su historial; el widget es para Android.
+- Diseño y límites conocidos: [MAINTENANCE.md](../MAINTENANCE.md#listas-compartidas).
+- Probado con PostgreSQL y PostgREST reales y dos cuentas. Sin probar: Realtime entre dos dispositivos y la app con su widget en un teléfono real.
 
 ### Tanda 5: pruebas (11)
 
@@ -53,11 +53,11 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 - Comprobar a mano el 200 % de tamaño de letra, los anuncios con lector de pantalla y la pantalla encendida.
 - Las fotos del catálogo siguen con nombre fijo (`catalog/<id>.jpg`).
 - Confirmar si se mantiene la separación README / CHANGELOG / MAINTENANCE.
-- APK (31): descartada, se sigue con la PWA.
+- APK (31): el usuario pidió la app para Android; es una TWA con widget (`android/`).
 
 ## Base de datos y herramientas
 
-- Migraciones locales y remotas al día hasta `20261222200301_user_prefs_and_error_log.sql`.
+- Remoto al día hasta `20261226130000_widget_links.sql`. Las dos de 1.13.0 se aplicaron desde el SQL Editor: la CLI puede volver a ejecutarlas en el próximo `db push` (son idempotentes).
 - Supabase CLI 3.7.0 en `~/.local/bin/supabase`, proyecto **ListiApp** enlazado. Usar `--remote`; las escrituras piden `--yes`. `supabase migration new` se queda esperando stdin: añadir `</dev/null`.
 - En Supabase, `http://localhost:5173/**` está en las Redirect URLs para probar en local.
 - `npm run dev` usa la base de producción.
@@ -76,4 +76,4 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Siguiente acción
 
-- Esperar al usuario y retomar por la tanda 4 (diseño primero).
+- Publicación de 1.13.0 autorizada el 26-12-2026 (web y APK; migraciones y secretos de firma listos). Falta `assetlinks.json` en `AlexPerez7.github.io` y probar en un teléfono. Después, tanda 5.

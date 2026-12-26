@@ -7,9 +7,12 @@ import { usePendingSync } from '../hooks/usePendingSync'
 import { checkForUpdate, installUpdate, useUpdateStatus } from '../lib/appUpdate'
 import { Icon } from './Icon'
 import { DeleteAccountSheet } from './DeleteAccountSheet'
+import { WidgetSheet } from './WidgetSheet'
+import { inAndroidApp } from '../lib/widgetLink'
 import styles from './Settings.module.css'
 
 interface SettingsProps {
+  userId: string
   email?: string
   backupBusy: boolean
   backupStatus: string
@@ -26,8 +29,9 @@ const THEMES: { value: ThemePref; label: string }[] = [
   { value: 'dark', label: 'Oscuro' },
 ]
 
-export function Settings({ email, backupBusy, backupStatus, onExport, onImport, onSignOut, onDeleteAccount, onReviewSync }: SettingsProps) {
+export function Settings({ userId, email, backupBusy, backupStatus, onExport, onImport, onSignOut, onDeleteAccount, onReviewSync }: SettingsProps) {
   const [deletingAccount, setDeletingAccount] = useState(false)
+  const [linkingWidget, setLinkingWidget] = useState(false)
   const { theme, currency } = usePrefs()
   const online = useOnlineStatus()
   const pending = usePendingSync()
@@ -136,6 +140,11 @@ export function Settings({ email, backupBusy, backupStatus, onExport, onImport, 
       <section className={styles.group}>
         <h2 className="section-label">Aplicación</h2>
         <div className={styles.card}>
+          <button type="button" className={styles.row} onClick={() => setLinkingWidget(true)}>
+            <Icon name="phone" size={20} />
+            <span className={styles.rowLabel}>{inAndroidApp() ? 'Widget' : 'App y widget para Android'}<small>Mira una lista en la pantalla de inicio</small></span>
+            <Icon name="chevronRight" size={18} className={styles.chevron} />
+          </button>
           <div className={styles.row}>
             <Icon name={updateStatus === 'available' ? 'download' : 'sync'} size={20} className={updateStatus === 'checking' ? styles.spinning : undefined} />
             <span className={styles.rowLabel}>
@@ -179,6 +188,7 @@ export function Settings({ email, backupBusy, backupStatus, onExport, onImport, 
         </div>
       </section>
 
+      {linkingWidget && <WidgetSheet userId={userId} onClose={() => setLinkingWidget(false)} />}
       {deletingAccount && <DeleteAccountSheet onDelete={onDeleteAccount} onClose={() => setDeletingAccount(false)} />}
 
       <p className={styles.version}>ListiApp v{__APP_VERSION__}</p>
