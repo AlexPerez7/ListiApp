@@ -17,6 +17,19 @@ describe('guessIconKey', () => {
     ['llave inglesa', 'wrench'], ['aceite de motor', 'car'], ['secador de pelo', 'hairdryer'], ['cepillo de dientes', 'toothbrush'],
   ])('prefiere la frase completa en «%s»', (name, key) => expect(guessIconKey(name)).toBe(key))
 
+  it.each([
+    ['Jugo en caja', 'juiceBox'], ['Arnés Max (Perro)', 'harness'], ['Queso', 'cheese'], ['Jamón', 'ham'], ['Desloratadina', 'pills'],
+    ['Aerosol nasal', 'nasalSpray'], ['Crema para pelo', 'lotion'], ['Arreglar tarjeta banco', 'card'], ['Sabanas plaza y media', 'blanket'],
+    ['Snack max', 'chips'], ['Leche condensada', 'can'], ['Mostaza', 'mustard'], ['Servilletas', 'napkin'], ['Piña enlatada', 'can'],
+    ['Jugo Piña', 'juice'], ['Leche', 'milk'], ['Pan', 'bread'],
+  ])('acierta en una compra real: «%s»', (name, key) => expect(guessIconKey(name)).toBe(key))
+
+  it('distingue la crema de cocina y las conservas', () => {
+    expect(guessIconKey('Crema para batir')).toBe('cream')
+    expect(guessIconKey('Duraznos en conserva')).toBe('can')
+    expect(guessIconKey('Atún enlatado')).toBe('tuna')
+  })
+
   it('usa la foto del catálogo si el nombre trae más palabras', () => {
     expect(guessIconKey('Leche descremada 1 L')).toBe('milk')
     expect(guessIconKey('Jugo de naranja')).toBe('juice')

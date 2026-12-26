@@ -17,6 +17,7 @@ const PHOTO_WORDS: Record<string, string> = {
   leafy: 'espinaca, acelga, repollo, rúcula, cilantro, perejil, albahaca, cebollín', pepper: 'pimiento, morrón',
   pastry: 'medialuna, medialunas, croissant, berlín, berlines, kuchen', cake: 'queque, bizcocho, pie, cupcake',
   mixedNuts: 'nueces, nuez, almendras, maní, pistachos, castañas', sugar: 'endulzante, stevia', oil: 'vinagre, aceite de oliva',
+  cream: 'crema de leche, crema para cocinar, crema para batir, crema ácida',
   corn: 'maíz', soap: 'jabones', meat: 'molida', citrus: 'mandarinas, clementina, pomelo', avocado: 'aguacate', banana: 'banana, plátanos',
   peanutButter: 'mantequilla de maní, crema de maní', mate: 'mate, yerba', yogurt: 'yogur', potato: 'puré, camote', bleach: 'clorinda',
   chia: 'semillas de chía',
@@ -50,6 +51,9 @@ function wordIndex(): Map<string, string> {
   return index
 }
 
+// El envase manda sobre el contenido: "piña enlatada" es una conserva. El atún ya tiene su foto.
+const CANNED = new Set(['enlatado', 'enlatada', 'conserva'])
+
 // Lo que sigue describe otra cosa: "shampoo sin sal", "bolsa para pan".
 const STOP = new Set(['sin', 'para', 'con'])
 const cache = new Map<string, string | undefined>()
@@ -69,6 +73,7 @@ export function guessIconKey(name: string): string | undefined {
       found = known.get(words.slice(start, start + size).join(' '))
     }
   }
+  if (found !== 'tuna' && words.some((word) => CANNED.has(word))) found = 'can'
   if (cache.size > 2000) cache.clear()
   cache.set(name, found)
   return found

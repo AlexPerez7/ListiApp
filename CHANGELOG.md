@@ -6,7 +6,7 @@ Notas de publicación y de despliegue de cada versión. Volver al [README](READM
 
 Sin migraciones de Supabase.
 
-- 126 dibujos nuevos: ropa, electrodomésticos, tecnología, hogar, aseo, herramientas, farmacia, mascotas, escolares y más alimentos.
+- 129 dibujos nuevos: ropa, electrodomésticos, tecnología, hogar, aseo, herramientas, farmacia, mascotas, escolares y más alimentos.
 - El dibujo se elige solo según el nombre, aunque tenga más palabras («pantalón negro talla 42»). Vale también para los ítems que ya tenías y funciona sin conexión.
 - Al crear un producto se sugiere su ícono; puedes elegir otro.
 
