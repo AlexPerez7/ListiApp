@@ -6,7 +6,7 @@ import { applyListChange, applyMemberChange } from '../../hooks/useShoppingLists
 import type { RealtimePayload } from '../../hooks/useSyncedCollection'
 import type { Category, Item, ShoppingList } from '../../types'
 
-const token = '6249456d-2eac-4b9b-808c-efd3b665d770'
+const token = '00000000-0000-4000-8000-000000000001'
 const own: Category[] = [{ id: 'mia-pan', name: 'Panadería', icon: '🥖', position: 0 }, { id: 'mia-aseo', name: 'Aseo', icon: '🧽', position: 1 }]
 const theirs: Category[] = [{ id: 'suya-pan', name: 'panaderia', icon: '🍞', position: 0 }, { id: 'suya-asado', name: 'Asado', icon: '🥩', position: 1 }]
 const item = (id: string, categoryId?: string): Item => ({ id, name: id, categoryId, done: false, position: 0, createdAt: 0 })
