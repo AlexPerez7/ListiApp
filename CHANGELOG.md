@@ -2,6 +2,12 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## 1.16.1 — Sugerencias al agregar
+
+Sin migraciones de Supabase.
+
+- Al escribir el nombre completo de un producto («Pan»), aparece primero en las sugerencias; tócalo para agregarlo.
+
 ## 1.16.0 — Un solo estilo de imágenes
 
 Sin migraciones de Supabase.

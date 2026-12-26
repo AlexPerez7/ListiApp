@@ -27,7 +27,14 @@ describe('memoria de ítems', () => {
   it('sugiere excluyendo lo pendiente y suma el catálogo al escribir', () => {
     expect(matchSuggestions(memory.names, ['cafetera'], '', new Set(['pan']))).toEqual(['Leche', 'Café'])
     expect(matchSuggestions(memory.names, ['cafetera', 'cafe'], 'caf', new Set())).toEqual(['Café', 'Cafetera'])
-    expect(matchSuggestions(memory.names, [], 'leche', new Set())).toEqual([])
+    expect(matchSuggestions(memory.names, [], 'leche', new Set(['leche']))).toEqual([])
+  })
+
+  it('muestra primero el producto escrito, salvo que ya esté pendiente', () => {
+    const catalog = ['pañales', 'pan de molde', 'pan']
+    expect(matchSuggestions(['Pañales'], catalog, 'Pan', new Set())).toEqual(['Pan', 'Pan de molde', 'Pañales'])
+    expect(matchSuggestions(['Pañales'], catalog, 'Pan', new Set(['pan']))).toEqual(['Pan de molde', 'Pañales'])
+    expect(matchSuggestions([], ['café'], 'cafe', new Set())).toEqual(['Café'])
   })
 
   it('prioriza lo que empieza con lo escrito antes que coincidencias en medio', () => {

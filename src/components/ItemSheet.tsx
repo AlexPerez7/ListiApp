@@ -152,6 +152,11 @@ export function AddItemSheet({
                   type="button"
                   className={`chip ${styles.suggestion}`}
                   onClick={() => {
+                    // Si el nombre ya está completo, tocarlo lo agrega.
+                    if (normalizeProductName(suggestion) === normalizeProductName(name)) {
+                      add(suggestion, categoryId)
+                      return
+                    }
                     setName(suggestion)
                     setNotice(null)
                   }}

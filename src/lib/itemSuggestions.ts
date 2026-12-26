@@ -65,9 +65,8 @@ export function matchSuggestions(
   const excluded = new Set([...exclude].map(canonicalProductName))
 
   const consider = (name: string) => {
-    const key = normalizeProductName(name)
     const canonical = canonicalProductName(name)
-    if (seen.has(canonical) || excluded.has(canonical) || key === needle) return
+    if (seen.has(canonical) || excluded.has(canonical)) return
     if (needle && !matchesProductSearch(name, needle)) return
     seen.add(canonical)
     matches.push(name)
@@ -79,11 +78,11 @@ export function matchSuggestions(
   }
   if (!needle) return matches.slice(0, limit)
 
-  // Primero los productos que contienen lo escrito como palabra completa
-  // («Pan integral»), luego los que solo lo tienen como inicio o en medio de
+  // Primero el producto escrito («Pan»); después los que contienen lo escrito como palabra completa
+  // («Pan integral») y al final los que solo lo tienen como inicio o en medio de
   // otra palabra («Pañales»). El orden previo se mantiene dentro de cada grupo.
   const hasWholeWord = (name: string) =>
     productSearchVariants(name).some((variant) => variant.split(' ').includes(needle))
-  const ranked = [...matches.filter(hasWholeWord), ...matches.filter((name) => !hasWholeWord(name))]
-  return ranked.slice(0, limit)
+  const rank = (name: string) => (normalizeProductName(name) === needle ? 0 : hasWholeWord(name) ? 1 : 2)
+  return matches.sort((a, b) => rank(a) - rank(b)).slice(0, limit)
 }

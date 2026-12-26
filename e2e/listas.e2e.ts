@@ -53,6 +53,22 @@ test('crea una lista, agrega, marca y finaliza la compra', async ({ page }) => {
   expect(server.table('lists')[0].archived_at).not.toBeNull()
 })
 
+test('sugiere el producto escrito y al tocarlo lo agrega', async ({ page }) => {
+  const server = await fakeSupabase(page)
+  await signIn(page)
+  await createList(page, 'Panadería')
+  await addItem(page, 'Pan')
+  await closeSheet(page)
+  await check(page, 'Pan')
+  await page.getByRole('button', { name: /agregar/i }).first().click()
+  const sheet = page.getByRole('dialog')
+  await page.getByLabel('Nombre del ítem').fill('pan')
+  await sheet.getByRole('button', { name: 'Pan', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Ya estaba comprado: vuelve a pendientes en vez de duplicarse.
+  await expect.poll(() => server.table('items').map((item) => [item.name, item.done])).toEqual([['Pan', false]])
+})
+
 test('sin conexión se puede seguir usando, recargar y sincronizar al volver', async ({ page, context }) => {
   const server = await fakeSupabase(page)
   await signIn(page)
