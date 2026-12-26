@@ -6,7 +6,7 @@
 
 ## Repositorio
 
-- Publicado en `main` y en producción: web 1.14.1 y APK 1.0.4 (release `android-v1.0.4`), incluida la tanda 5 de pruebas. Verificar HEAD con Git.
+- Publicado en `main` y en producción: web 1.14.2 y APK 1.0.4 (release `android-v1.0.4`), incluida la tanda 5 de pruebas. Verificar HEAD con Git.
 - Rama de trabajo: `claude/keen-cray-drl85y`. Sale de `main` y solo le agrega esta actualización de la documentación, sin fusionar: fusionarla vuelve a desplegar la web.
 - Lista de propuestas con lo hecho marcado: [mejoras.md](../../mejoras.md). Detalle por versión: [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -82,6 +82,5 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Siguiente acción
 
-- Confirmado por el usuario: el widget se vincula en su teléfono, su mamá ya tiene la app y la lista compartida funciona. Se mantiene la TWA.
-- APK 1.0.4 (botón para cambiar de lista en el widget) publicado desde `main`; falta que el usuario lo pruebe. El usuario indicó que el aviso repetido parece resuelto.
-- Antes: tras instalar el APK 1.0.3 el aviso siguió apareciendo. La web 1.14.1 permite cerrarlo, pero la causa no está confirmada. Pedir: si sigue en Ajustes tras forzar la detención de Chrome, qué versión muestra Android y si el widget tiene el diseño nuevo.
+- Web 1.14.2 publicada: usa `getInstalledRelatedApps` para saber la versión instalada. Sin probar en un teléfono: confirmar con el usuario que el aviso de la 1.0.4 desapareció. Si no, mover el aviso a la parte nativa.
+- Confirmado por el usuario: widget vinculado, su mamá ya tiene la app y la lista compartida funciona. Se mantiene la TWA.
