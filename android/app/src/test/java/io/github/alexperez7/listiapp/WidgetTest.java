@@ -138,6 +138,8 @@ public class WidgetTest {
         assertEquals(home, launchingUrl(new Intent(Intent.ACTION_MAIN)).toString());
         assertEquals(home + "#/lista/l1", launchingUrl(AppActivity.intent(context, "l1")).toString());
         assertEquals(home + "#/invitacion/x", launchingUrl(new Intent(Intent.ACTION_VIEW, Uri.parse(home + "#/invitacion/x"))).toString());
-        assertEquals("alexperez7.github.io", launchingUrl(new Intent(Intent.ACTION_VIEW, Uri.parse("https://malo.com/ListiApp/"))).getHost());
+        // En depuración la librería lanza un error; en la versión publicada abre la página principal.
+        assertThrows(SecurityException.class,
+            () -> launchingUrl(new Intent(Intent.ACTION_VIEW, Uri.parse("https://malo.com/ListiApp/"))));
     }
 }
