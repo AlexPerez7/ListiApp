@@ -70,6 +70,10 @@ public class ListWidget extends AppWidgetProvider {
                 activity(context, id, new Intent(context, WidgetSetupActivity.class)));
             return views;
         }
+        PendingIntent choose = activity(context, id, new Intent(context, ChooseListActivity.class)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
+        views.setViewVisibility(R.id.change, View.VISIBLE);
+        views.setOnClickPendingIntent(R.id.change, choose);
         String status = store.updatedAt() == 0 ? context.getString(store.stale() ? R.string.offline : R.string.loading)
             : context.getString(store.stale() ? R.string.stale_since : R.string.updated_at,
                 DateUtils.formatDateTime(context, store.updatedAt(), DateUtils.isToday(store.updatedAt())
@@ -78,8 +82,7 @@ public class ListWidget extends AppWidgetProvider {
             message(views, context.getString(R.string.app_name), status,
                 !store.hasChoice(id) ? context.getString(R.string.tap_to_choose)
                     : store.updatedAt() == 0 ? "" : context.getString(R.string.list_gone),
-                activity(context, id, new Intent(context, ChooseListActivity.class)
-                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
+                choose);
             return views;
         }
         Intent open = AppActivity.intent(context, list.id);

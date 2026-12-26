@@ -12,6 +12,7 @@
     <string name="widget_description">Los ítems pendientes de una de tus listas</string>
     <string name="choose_list">Elige una lista</string>
     <string name="refresh">Actualizar</string>
+    <string name="change_list">Cambiar de lista</string>
     <string name="loading">Cargando…</string>
     <string name="not_linked_title">Falta vincular tu cuenta</string>
     <string name="not_linked_help">Abre ListiApp y entra en Ajustes → Widget → Vincular.</string>

@@ -10,8 +10,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Súbelos en cada versión publicada: Android no instala una versión anterior.
-        versionCode = 4
-        versionName = '1.0.3'
+        versionCode = 5
+        versionName = '1.0.4'
     }
     signingConfigs {
         if (keystorePath) {

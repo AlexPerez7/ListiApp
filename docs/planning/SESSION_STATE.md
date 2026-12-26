@@ -83,4 +83,5 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 ## Siguiente acción
 
 - Confirmado por el usuario: el widget se vincula en su teléfono, su mamá ya tiene la app y la lista compartida funciona. Se mantiene la TWA.
-- Sin resolver: tras instalar el APK 1.0.3 el aviso siguió apareciendo. La web 1.14.1 permite cerrarlo, pero la causa no está confirmada. Pedir: si sigue en Ajustes tras forzar la detención de Chrome, qué versión muestra Android y si el widget tiene el diseño nuevo.
+- APK 1.0.4 (botón para cambiar de lista en el widget) en la rama, sin publicar. El usuario indicó que el aviso repetido parece resuelto.
+- Antes: tras instalar el APK 1.0.3 el aviso siguió apareciendo. La web 1.14.1 permite cerrarlo, pero la causa no está confirmada. Pedir: si sigue en Ajustes tras forzar la detención de Chrome, qué versión muestra Android y si el widget tiene el diseño nuevo.

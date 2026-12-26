@@ -128,6 +128,20 @@ public class WidgetTest {
     }
 
     @Test
+    public void permiteCambiarDeListaDesdeElWidget() {
+        assertEquals(View.GONE, widget(7).findViewById(R.id.change).getVisibility());
+        store.saveLink(Link.parse(valid()));
+        store.saveLists(LISTS);
+        store.assign(7, "l1");
+        View change = widget(7).findViewById(R.id.change);
+        assertEquals(View.VISIBLE, change.getVisibility());
+        change.performClick();
+        Intent opened = shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity();
+        assertEquals(ChooseListActivity.class.getName(), opened.getComponent().getClassName());
+        assertEquals(7, opened.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0));
+    }
+
+    @Test
     public void tocarAbreLaListaEnListiApp() {
         Intent list = AppActivity.intent(context, "l1");
         assertEquals("https://alexperez7.github.io/ListiApp/#/lista/l1", list.getDataString());

@@ -6,6 +6,7 @@ Notas de publicación y de despliegue de cada versión. Volver al [README](READM
 
 Sin migraciones de Supabase.
 
+- APK 1.0.4: el widget tiene un botón para cambiar de lista.
 - Al tocar «Descargar» o cerrar la franja de app nueva para Android, no vuelve a aparecer para esa versión. La descarga sigue disponible en Ajustes.
 
 ## 1.14.0 — Aviso de app para Android nueva
