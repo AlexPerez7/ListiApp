@@ -11,6 +11,7 @@ Las migraciones `supabase/migrations/20261226120000_shared_lists.sql` y `supabas
 - El dueño ve quién tiene acceso y puede quitar a alguien; eso también anula el enlace. Los invitados pueden salir de la lista.
 - Las listas compartidas se agrupan con las categorías de quien las creó.
 - App para Android (`android/`): ListiApp a pantalla completa, con los enlaces de invitación abiertos en la app y un widget que muestra una lista en la pantalla de inicio. Se descarga desde Ajustes y se publica con el workflow «App de Android».
+- APK 1.0.1: corrige el cierre al abrir la app de la 1.0.0 (faltaba declarar una pantalla de la librería de la TWA).
 
 ## 1.12.0 — Gastos y atajos
 
