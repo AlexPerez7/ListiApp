@@ -6,20 +6,20 @@
 
 ## Repositorio
 
-- Rama de trabajo: `claude/keen-cray-drl85y` (1.13.0, sin publicar). `main` sigue en 1.12.0.
-- Último cambio publicado: release 1.12.0 (verificar HEAD con Git).
+- Rama de trabajo: `claude/keen-cray-drl85y` (1.13.0, publicación autorizada: verificar `main` con Git).
+- Último cambio publicado: verificar HEAD de `main` con Git.
 - Lista de propuestas con lo hecho marcado: [mejoras.md](../../mejoras.md). Detalle por versión: [CHANGELOG.md](../../CHANGELOG.md).
 
 ## Entregable activo
 
-El usuario pidió hacer todos los puntos abiertos de `mejoras.md`, por tandas y con su OK antes de cada publicación. Tanda 4 y widget terminados en la rama, pendientes de publicar.
+El usuario pidió hacer todos los puntos abiertos de `mejoras.md`, por tandas y con su OK antes de cada publicación. Tanda 4 y widget terminados; publicación autorizada.
 
 | Tanda | Puntos | Estado |
 |---|---|---|
 | 1. Mantenimiento | 3, 18, 28, 29 | Publicada en 1.10.1 |
 | 2. Backend | 8, 9, 16, 17, 25 | Publicada en 1.11.0 (17: falta el panel) |
 | 3. Producto | 13, 15, 19 | Publicada en 1.12.0 (15: solo parcial) |
-| 4. Listas compartidas y app para Android | 12 | En la rama, **sin publicar** |
+| 4. Listas compartidas y app para Android | 12 | Publicación autorizada en 1.13.0 |
 | 5. Pruebas | 11 | **Pendiente** |
 
 Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin conexión).
@@ -57,7 +57,7 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Base de datos y herramientas
 
-- Remoto al día hasta `20261222200301_user_prefs_and_error_log.sql`. **Faltan en producción:** `20261226120000_shared_lists.sql` y `20261226130000_widget_links.sql`.
+- Remoto al día hasta `20261226130000_widget_links.sql`. Las dos de 1.13.0 se aplicaron desde el SQL Editor: la CLI puede volver a ejecutarlas en el próximo `db push` (son idempotentes).
 - Supabase CLI 3.7.0 en `~/.local/bin/supabase`, proyecto **ListiApp** enlazado. Usar `--remote`; las escrituras piden `--yes`. `supabase migration new` se queda esperando stdin: añadir `</dev/null`.
 - En Supabase, `http://localhost:5173/**` está en las Redirect URLs para probar en local.
 - `npm run dev` usa la base de producción.
@@ -76,4 +76,4 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Siguiente acción
 
-- Publicar 1.13.0 con autorización: migraciones, `main`, secretos de firma, workflow «App de Android» y `assetlinks.json` en `AlexPerez7.github.io`. Después, tanda 5.
+- Publicación de 1.13.0 autorizada el 26-12-2026 (web y APK; migraciones y secretos de firma listos). Falta `assetlinks.json` en `AlexPerez7.github.io` y probar en un teléfono. Después, tanda 5.

@@ -4,7 +4,7 @@ Notas de publicación y de despliegue de cada versión. Volver al [README](READM
 
 ## 1.13.0 — Listas compartidas y app para Android
 
-**Requiere aplicar antes de publicar el frontend** (sin aplicar todavía en producción): `supabase/migrations/20261226120000_shared_lists.sql` y `supabase/migrations/20261226130000_widget_links.sql`. Son idempotentes; las pruebas las ejecutan dos veces en PGlite.
+Las migraciones `supabase/migrations/20261226120000_shared_lists.sql` y `supabase/migrations/20261226130000_widget_links.sql` ya están aplicadas en producción (26-12-2026, desde el SQL Editor).
 
 - Compartir una lista con un enlace de invitación (vence a los 7 días y se puede desactivar). Quien entra con su cuenta ve la lista y agrega, edita, marca y ordena sus ítems. Hasta 20 personas por lista.
 - Solo quien creó la lista puede renombrarla, cambiar el presupuesto, eliminarla y finalizar la compra, que queda en su historial. Al finalizar, la lista desaparece para los demás.
