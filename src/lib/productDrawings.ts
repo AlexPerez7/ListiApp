@@ -1,33 +1,14 @@
-// Dibujos con contorno para productos sin foto en el catálogo (ropa, hogar,
-// tecnología, etc.). Los pinta components/ProductIcon.tsx y productGuess.ts
-// los elige según el nombre del producto.
+// Dibujos con contorno para los productos. Los pinta components/ProductIcon.tsx y
+// productGuess.ts los elige según el nombre. Los del catálogo base están en
+// groceryDrawings.ts; aquí, el resto (ropa, hogar, tecnología, etc.).
 //
-// Cada dibujo ocupa un cuadro de 48×48, con margen de 4 para el contorno.
-// `words` son los nombres que lo identifican: el primero es su etiqueta.
-
-/** b: forma con contorno · d: detalle sin contorno · s: sombra · h: brillo · l: línea · t: trazo grueso con contorno */
-export type Shape = { t: 'b' | 'd' | 's' | 'h' | 'l' | 't'; d: string; c?: string; w?: number }
-export interface Drawing { words: string[]; shapes: Shape[] }
-
-const b = (d: string, c: string): Shape => ({ t: 'b', d, c })
-const d = (path: string, c: string): Shape => ({ t: 'd', d: path, c })
-const s = (d: string): Shape => ({ t: 's', d })
-const h = (d: string): Shape => ({ t: 'h', d })
-const l = (d: string, c?: string): Shape => ({ t: 'l', d, c })
-const t = (d: string, c: string, w = 3): Shape => ({ t: 't', d, c, w })
-/** Rectángulo redondeado. */
-const R = (x: number, y: number, w: number, hh: number, r = 0) =>
-  `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${hh - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - hh}a${r} ${r} 0 0 1 ${r} ${-r}z`
-/** Elipse; sin `ry`, círculo. */
-const C = (x: number, y: number, rx: number, ry = rx) =>
-  `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`
-const on = (words: string, ...shapes: Shape[]): Drawing => ({ words: words.split(', '), shapes })
-
-const RED = '#e8604f', ORANGE = '#ff8a5c', YELLOW = '#ffd451', GOLD = '#f6b93b', GREEN = '#4caf93', LEAF = '#6cbf5a'
-const SKY = '#a9d3e8', BLUE = '#4f86d9', NAVY = '#3567b5', PURPLE = '#8f7ce8', PINK = '#ef7f9b', BROWN = '#a9713f', TAN = '#e2b67c'
-const WHITE = '#ffffff', PALE = '#eef3f8', GRAY = '#b9c7d6', STEEL = '#8f9baa', DARK = '#59636f', BLACK = '#3d4757'
+// `words` son los nombres que identifican al dibujo: el primero es su etiqueta.
+import { b, C, d, h, l, on, R, s, t, BLACK, BLUE, BROWN, DARK, GOLD, GRAY, GREEN, LEAF, NAVY, ORANGE, PALE, PINK, PURPLE, RED, SKY, STEEL, TAN, WHITE, YELLOW, type Drawing } from './drawingKit'
+import { GROCERY_DRAWINGS } from './groceryDrawings'
 
 export const DRAWINGS: Record<string, Drawing> = {
+  ...GROCERY_DRAWINGS,
+
   // Ropa y accesorios
   pants: on('pantalón, pantalones, jeans, jean, calzas, buzo, leggins', b('M14 6h20l3 35a1.5 1.5 0 0 1-1.5 1.5h-7.5a1.5 1.5 0 0 1-1.5-1.3L24 21l-2.5 20.2a1.5 1.5 0 0 1-1.5 1.3h-7.5a1.5 1.5 0 0 1-1.5-1.5z', BLUE), s('M29 11h5.4l2.6 30a1.5 1.5 0 0 1-1.5 1.5H32z'), b('M14 6h20l.4 5H13.6z', NAVY), l('M24 11v7M15 16c3 0 4.5-2 4.8-5M33 16c-3 0-4.5-2-4.8-5')),
   shorts: on('shorts, short, bermudas, traje de baño', b('M11 10h26l4 25-14 2-3-12-3 12-14-2z', GREEN), s('M31 15h6.8L41 35l-6 .9z'), b('M11 10h26l.8 5H10.2z', '#378e75'), l('M24 15v9M21 18l-1.5 4M27 18l1.5 4', WHITE)),
@@ -178,7 +159,7 @@ export const DRAWINGS: Record<string, Drawing> = {
   flower: on('flores, flor, rosas, ramo', t('M24 26v17', '#3f8a45', 2), b('M24 39c0-7 6-10 13-9 0 7-5 11-13 9z', LEAF), b([[24, 8], [33, 14.5], [29.5, 25], [18.5, 25], [15, 14.5]].map(([x, y]) => C(x, y, 6)).join(''), PINK), b(C(24, 17, 5), YELLOW)),
   bicycle: on('bicicleta, bici, scooter', t(C(12, 31, 8.5) + C(36, 31, 8.5), BLACK, 1.5), t('M12 31l7-15h12l5 15M19 16l5 15 7-13M12 31h12', RED, 2), l('M16 12h7M29 11h6'), d(C(24, 31, 2.2), GOLD)),
 
-  // Alimentos sin foto en el catálogo
+  // Más alimentos
   juiceBox: on('jugo en caja, jugos en caja, jugo individual, leche en caja individual, colación, colaciones', t('M29 13l3-7h5', '#ff7a45', 2), b('M12 12h24v30a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2z', '#ffb347'), s('M30 12h6v30a2 2 0 0 1-2 2h-4z'), b(R(12, 11, 24, 6, 1), GREEN), d(C(23, 30, 7.5), '#ff7a1f'), h('M19 28c.7-1.7 1.8-2.5 3.5-2.8'), d('M23 23c1-3 4-3.5 6-3-.5 2.5-3 4-6 3z', '#2f8a5c')),
   chips: on('snack, snacks, aros de cebolla, papas fritas, ramitas, doritos, cheetos, suflitos, lays, nachos, picoteo, cabritas, palomitas', b('M11 5l3 2 3-2 3 2 4-2 4 2 3-2 3 2 3-2-1 8 2 25-1 5-3-2-3 2-3-2-4 2-4-2-3 2-3-2-3 2-1-5 2-25z', RED), s('M34 7l3-2-1 8 2 25-1 5-3-2c1-11 1-23 0-34z'), d('M15 22c6-7 13-7 18-1-3 8-13 10-18 1z', YELLOW), l('M19 23c3-2 6-2 9-1'), l('M13 12h22', WHITE)),
   candy: on('dulces, dulce, caramelos, caramelo, chicle, chicles, gomitas, golosinas, chupete helado, manjar, calugas, marshmallows', b('M15 21L5 13l-1 11 1 11 10-8zM33 21l10-8 1 11-1 11-10-8z', PINK), b(C(24, 24, 11), RED), d('M20 14c-3 6-3 13 0 20l4 1c-3-7-3-14 0-22zM29 14c-2 6-2 13 0 20l3-2c-2-5-2-10 0-16z', WHITE)),
@@ -223,3 +204,6 @@ export function drawingHalo(key: string) {
   }
   return halo
 }
+
+/** Todas las claves, para el selector de ícono al crear o editar un producto. */
+export const ALL_ICON_KEYS = Object.keys(DRAWINGS)

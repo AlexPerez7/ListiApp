@@ -1,6 +1,5 @@
 import type { Category } from '../types'
-import { ALL_ICON_KEYS } from '../lib/productIcons'
-import { DRAWINGS } from '../lib/productDrawings'
+import { ALL_ICON_KEYS, DRAWINGS } from '../lib/productDrawings'
 import { ProductIcon } from './ProductIcon'
 import styles from './Pickers.module.css'
 
@@ -54,7 +53,7 @@ export function ProductIconGrid({ value, onChange }: ProductIconGridProps) {
           type="button"
           className={`${styles.iconOption} ${key === value ? styles.iconOptionSelected : ''}`}
           onClick={() => onChange(key)}
-          aria-label={`Ícono ${DRAWINGS[key]?.words[0] ?? key}`}
+          aria-label={`Ícono ${DRAWINGS[key].words[0]}`}
           aria-pressed={key === value}
         >
           <ProductIcon iconKey={key} size={30} />

@@ -22,7 +22,7 @@ function hueFor(name: string): number {
 }
 
 // Miniatura de un ítem. Prioridad: foto propia, ícono elegido a mano, foto o
-// ícono del catálogo según el nombre, dibujo que reconozca alguna palabra del
+// dibujo del catálogo según el nombre, dibujo que reconozca alguna palabra del
 // nombre y, si no hay nada, la inicial.
 export const ItemThumb = memo(function ItemThumb({ item, catalog, size = 44 }: ItemThumbProps) {
   const fromCatalog = item.imageUrl || item.iconKey ? undefined : getCatalogIcon(catalog, item.name)

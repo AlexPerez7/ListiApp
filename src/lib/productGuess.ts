@@ -4,26 +4,6 @@
 import { DEFAULT_PRODUCT_CATALOG, normalizeProductName } from './productCatalog'
 import { DRAWINGS } from './productDrawings'
 
-// Otros nombres para los productos que ya tienen foto.
-const PHOTO_WORDS: Record<string, string> = {
-  paper: 'confort, papel absorbente, toalla nova, toalla de papel, toallas de papel, papel de cocina',
-  cleaning: 'lavaloza, lavalozas, suavizante, limpiapisos, limpiador, cera, omo, quix, detergente',
-  soda: 'coca cola, coca, sprite, fanta, pepsi, bilz, pap, energética, red bull, gaseosa',
-  bread: 'pan de completo, pan de hamburguesa, pan pita, tortillas, baguette',
-  chicken: 'trutro, trutros, alitas, pavo', steak: 'lomo, posta, carne, filete, cerdo, chuleta, chuletas, vacuno',
-  sausage: 'vienesas, salchicha, salchichas, longaniza, longanizas, chorizo, choricillo',
-  ham: 'salame, mortadela, tocino, fiambre', fish: 'salmón, merluza, reineta, mariscos, camarones',
-  tuna: 'jurel', cheese: 'quesillo, mozzarella, parmesano', butter: 'margarina', pasta: 'tallarines, espagueti, lasaña, ñoquis, ravioles',
-  leafy: 'espinaca, acelga, repollo, rúcula, cilantro, perejil, albahaca, cebollín', pepper: 'pimiento, morrón',
-  pastry: 'medialuna, medialunas, croissant, berlín, berlines, kuchen', cake: 'queque, bizcocho, pie, cupcake',
-  mixedNuts: 'nueces, nuez, almendras, maní, pistachos, castañas', sugar: 'endulzante, stevia', oil: 'vinagre, aceite de oliva',
-  cream: 'crema de leche, crema para cocinar, crema para batir, crema ácida',
-  corn: 'maíz', soap: 'jabones', meat: 'molida', citrus: 'mandarinas, clementina, pomelo', avocado: 'aguacate', banana: 'banana, plátanos',
-  peanutButter: 'mantequilla de maní, crema de maní', mate: 'mate, yerba', yogurt: 'yogur', potato: 'puré, camote', bleach: 'clorinda',
-  chia: 'semillas de chía',
-  milk: 'leche sin lactosa, leche de almendras, leche descremada',
-}
-
 /** Singular aproximado: "celulares" y "celular" quedan iguales. */
 function stem(word: string): string {
   return word.length > 3 ? word.replace(/s$/, '').replace(/e$/, '') : word
@@ -46,12 +26,11 @@ function wordIndex(): Map<string, string> {
     }
   }
   for (const { name, iconKey } of DEFAULT_PRODUCT_CATALOG) add([name], iconKey)
-  for (const [key, words] of Object.entries(PHOTO_WORDS)) add(words.split(', '), key)
   for (const [key, { words }] of Object.entries(DRAWINGS)) add(words, key)
   return index
 }
 
-// El envase manda sobre el contenido: "piña enlatada" es una conserva. El atún ya tiene su foto.
+// El envase manda sobre el contenido: "piña enlatada" es una conserva. El atún ya es un tarro.
 const CANNED = new Set(['enlatado', 'enlatada', 'conserva'])
 
 // Lo que sigue describe otra cosa: "shampoo sin sal", "bolsa para pan".

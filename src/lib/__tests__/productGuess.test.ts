@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_PRODUCT_CATALOG, normalizeProductName } from '../productCatalog'
-import { DRAWINGS, drawingHalo } from '../productDrawings'
+import { ALL_ICON_KEYS, DRAWINGS, drawingHalo } from '../productDrawings'
 import { guessIconKey } from '../productGuess'
-import { ALL_ICON_KEYS } from '../productIcons'
 
 describe('guessIconKey', () => {
   it.each([
@@ -30,7 +29,7 @@ describe('guessIconKey', () => {
     expect(guessIconKey('Atún enlatado')).toBe('tuna')
   })
 
-  it('usa la foto del catálogo si el nombre trae más palabras', () => {
+  it('usa el producto del catálogo si el nombre trae más palabras', () => {
     expect(guessIconKey('Leche descremada 1 L')).toBe('milk')
     expect(guessIconKey('Jugo de naranja')).toBe('juice')
     expect(guessIconKey('Galletas de avena')).toBe('cookie')
@@ -59,6 +58,11 @@ describe('dibujos', () => {
       }
     }
     expect(repeated).toEqual([])
+  })
+
+  it('todo producto del catálogo tiene dibujo, también las claves guardadas en cuentas antiguas', () => {
+    for (const { name, iconKey } of DEFAULT_PRODUCT_CATALOG) expect(DRAWINGS[iconKey], name).toBeDefined()
+    expect(DRAWINGS.pastry).toBeDefined()
   })
 
   it('cada etiqueta encuentra su propio dibujo y todos se pueden elegir', () => {

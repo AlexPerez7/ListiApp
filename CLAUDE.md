@@ -40,7 +40,7 @@ Antes de dar un cambio por terminado: `npm run lint && npm test && npm run build
 ## Catálogo de productos
 
 - Catálogo base: `DEFAULT_PRODUCT_CATALOG` en `src/lib/productCatalog.ts` (nombres en español de Chile, con sinónimos).
-- Íconos: `src/lib/productIcons.tsx`; fotos WebP transparentes y pequeñas en `src/assets/products/<iconKey>.webp`.
+- Dibujos: `src/lib/groceryDrawings.ts` (catálogo base) y `src/lib/productDrawings.ts` (el resto), con las palabras que los identifican. No borres ni renombres claves: están guardadas en las cuentas.
 - Si un cambio afecta cuentas existentes, añade una migración de datos del catálogo, como las anteriores.
 
 ## Convenciones

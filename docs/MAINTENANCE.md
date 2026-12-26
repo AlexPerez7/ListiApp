@@ -42,7 +42,7 @@ Detalles internos de ListiApp. Volver al [README](../README.md) · Notas por ver
 
 ## Dibujos de productos
 
-`src/lib/productDrawings.ts` tiene los dibujos (formas en un cuadro de 48×48) y las palabras que los identifican; `src/lib/productGuess.ts` elige uno según el nombre al mostrar el ítem, sin guardar nada. Orden: foto propia, ícono elegido, catálogo, dibujo reconocido e inicial. Para otro sinónimo, agrégalo a `words` (o a `PHOTO_WORDS` si el producto ya tiene foto). En modo oscuro llevan un borde claro (`--icon-halo`).
+`src/lib/groceryDrawings.ts` (catálogo base) y `src/lib/productDrawings.ts` (el resto) tienen los dibujos (formas en un cuadro de 48×48) y las palabras que los identifican; `src/lib/productGuess.ts` elige uno según el nombre al mostrar el ítem, sin guardar nada. Orden: foto propia, ícono elegido, catálogo, dibujo reconocido e inicial. Para otro sinónimo, agrégalo a `words`. En modo oscuro llevan un borde claro (`--icon-halo`).
 
 ## Íconos PWA
 

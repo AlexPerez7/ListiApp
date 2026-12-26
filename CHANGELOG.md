@@ -2,6 +2,12 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## 1.16.0 — Un solo estilo de imágenes
+
+Sin migraciones de Supabase.
+
+- Los 76 íconos del catálogo base también son dibujos: ya no se mezclan con fotos. Las fotos que subiste se mantienen.
+
 ## 1.15.0 — Dibujos para todo tipo de productos
 
 Sin migraciones de Supabase.

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import type { ProductCatalogEntry } from '../types'
-import { ALL_ICON_KEYS } from '../lib/productIcons'
+import { ALL_ICON_KEYS } from '../lib/productDrawings'
 import { guessIconKey } from '../lib/productGuess'
 import { missingDefaultProducts, normalizeProductName } from '../lib/productCatalog'
 import { describeUploadError } from '../lib/imageUpload'
