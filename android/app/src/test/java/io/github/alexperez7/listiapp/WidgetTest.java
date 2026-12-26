@@ -5,13 +5,16 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import com.google.androidbrowserhelper.trusted.FocusActivity;
 import com.google.androidbrowserhelper.trusted.LauncherActivity;
+import com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -141,5 +144,13 @@ public class WidgetTest {
         // En depuración la librería lanza un error; en la versión publicada abre la página principal.
         assertThrows(SecurityException.class,
             () -> launchingUrl(new Intent(Intent.ACTION_VIEW, Uri.parse("https://malo.com/ListiApp/"))));
+    }
+
+    /** El simulador no lo exige, pero en un teléfono la app se cierra al abrirse si falta. */
+    @Test
+    public void declaraLasPantallasQueNecesitaLaLibreria() throws Exception {
+        for (Class<?> activity : new Class<?>[] {ManageDataLauncherActivity.class, FocusActivity.class}) {
+            assertNotNull(context.getPackageManager().getActivityInfo(new ComponentName(context, activity), 0));
+        }
     }
 }
