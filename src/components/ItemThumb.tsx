@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { Item } from '../types'
 import { getCatalogIcon, type CatalogIcon } from '../lib/productCatalog'
+import { guessIconKey } from '../lib/productGuess'
 import { ProductIcon } from './ProductIcon'
 import { ProductPhoto } from './ProductPhoto'
 
@@ -21,11 +22,12 @@ function hueFor(name: string): number {
 }
 
 // Miniatura de un ítem. Prioridad: foto propia, ícono elegido a mano, foto o
-// ícono del catálogo según el nombre y, si no hay nada, la inicial.
+// ícono del catálogo según el nombre, dibujo que reconozca alguna palabra del
+// nombre y, si no hay nada, la inicial.
 export const ItemThumb = memo(function ItemThumb({ item, catalog, size = 44 }: ItemThumbProps) {
   const fromCatalog = item.imageUrl || item.iconKey ? undefined : getCatalogIcon(catalog, item.name)
   const imageUrl = item.imageUrl ?? fromCatalog?.imageUrl
-  const iconKey = item.iconKey ?? fromCatalog?.iconKey
+  const iconKey = item.iconKey ?? fromCatalog?.iconKey ?? guessIconKey(item.name)
   const box = { width: size, height: size, flexShrink: 0 }
 
   if (imageUrl) {

@@ -6,6 +6,7 @@
 // Algunas claves tienen además una foto real genérica (ver PHOTOS más abajo);
 // cuando existe, se muestra en vez del dibujo.
 import type { ReactElement } from 'react'
+import { DRAWINGS } from './productDrawings'
 import appleImg from '../assets/products/apple.webp'
 import nuggetsImg from '../assets/products/nuggets.webp'
 import cucumberImg from '../assets/products/cucumber.webp'
@@ -660,4 +661,7 @@ export const ICONS: Record<string, ReactElement> = {
 
 // Todas las claves de ilustración disponibles (dibujadas o con foto real),
 // para el selector de ícono al crear/editar un producto del catálogo.
-export const ALL_ICON_KEYS = [...new Set([...Object.keys(ICONS), ...Object.keys(PHOTOS)])].sort()
+export const ALL_ICON_KEYS = [
+  ...[...new Set([...Object.keys(ICONS), ...Object.keys(PHOTOS)])].sort(),
+  ...Object.keys(DRAWINGS),
+]

@@ -40,6 +40,10 @@ Detalles internos de ListiApp. Volver al [README](../README.md) · Notas por ver
 - La dependencia `glob` de Workbox usa una versión corregida mediante `overrides`. Al actualizar Workbox, revisar si el override sigue siendo necesario y comprobar que el build PWA incluya todos los recursos.
 - Auditoría: sin alertas altas o moderadas. Persisten alertas bajas asociadas a `deepmerge` en la cadena de compilación de Workbox; no hay una versión parcheada compatible publicada. Revisar con `npm audit` antes de cada actualización; evitar `npm audit fix --force` sin evaluar sus cambios.
 
+## Dibujos de productos
+
+`src/lib/productDrawings.ts` tiene los dibujos (formas en un cuadro de 48×48) y las palabras que los identifican; `src/lib/productGuess.ts` elige uno según el nombre al mostrar el ítem, sin guardar nada. Orden: foto propia, ícono elegido, catálogo, dibujo reconocido e inicial. Para otro sinónimo, agrégalo a `words` (o a `PHOTO_WORDS` si el producto ya tiene foto). En modo oscuro llevan un borde claro (`--icon-halo`).
+
 ## Íconos PWA
 
 Los íconos en `public/` se generan a partir de `scripts/icon-source.svg` y `scripts/icon-maskable-source.svg`:

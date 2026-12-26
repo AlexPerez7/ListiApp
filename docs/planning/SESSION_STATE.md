@@ -82,6 +82,8 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Siguiente acción
 
+- Web 1.15.0 en la rama, sin publicar: 126 dibujos con contorno (estilo elegido por el usuario) y reconocimiento por nombre. Sin migración ni APK. Pedir el OK para publicar.
+- Por decidir: redibujar también las 74 fotos del catálogo. Las búsquedas de fotos en internet quedaron descartadas por ahora.
 - APK 1.0.5 publicado: redibuja el widget al actualizar (con la 1.0.4 quedó en la plantilla inicial).
 - Con la 1.0.5 confirmar en el teléfono que el widget sigue funcionando y que el aviso desaparece solo tras instalar.
 - Confirmado por el usuario: widget vinculado, su mamá ya tiene la app y la lista compartida funciona. Se mantiene la TWA.

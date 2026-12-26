@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import type { ProductCatalogEntry } from '../types'
 import { ALL_ICON_KEYS } from '../lib/productIcons'
+import { guessIconKey } from '../lib/productGuess'
 import { missingDefaultProducts, normalizeProductName } from '../lib/productCatalog'
 import { describeUploadError } from '../lib/imageUpload'
 import { confirmDialog } from '../lib/confirm'
@@ -158,7 +159,9 @@ interface ProductSheetProps {
 
 function ProductSheet({ entry, nameTaken, onSave, onDelete, onUploadImage, onRemoveImage, onClose }: ProductSheetProps) {
   const [name, setName] = useState(entry?.name ?? '')
-  const [iconKey, setIconKey] = useState(entry?.iconKey ?? ALL_ICON_KEYS[0])
+  // Mientras no elijas uno, el ícono se sugiere según el nombre.
+  const [chosenIcon, setIconKey] = useState(entry?.iconKey)
+  const iconKey = chosenIcon ?? guessIconKey(name) ?? ALL_ICON_KEYS[0]
   const [uploading, setUploading] = useState(false)
   const [imageError, setImageError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)

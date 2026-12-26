@@ -2,6 +2,14 @@
 
 Notas de publicación y de despliegue de cada versión. Volver al [README](README.md) · Guía técnica: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## 1.15.0 — Dibujos para todo tipo de productos
+
+Sin migraciones de Supabase.
+
+- 126 dibujos nuevos: ropa, electrodomésticos, tecnología, hogar, aseo, herramientas, farmacia, mascotas, escolares y más alimentos.
+- El dibujo se elige solo según el nombre, aunque tenga más palabras («pantalón negro talla 42»). Vale también para los ítems que ya tenías y funciona sin conexión.
+- Al crear un producto se sugiere su ícono; puedes elegir otro.
+
 ## 1.14.2 — El aviso desaparece después de instalar
 
 Sin migraciones de Supabase.
