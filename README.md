@@ -130,6 +130,7 @@ npm run dev
 | `npm run preview` | Sirve el build de producción                    |
 | `npm run lint`    | Analiza el código con oxlint                    |
 | `npm test`        | Ejecuta las pruebas (Vitest)                    |
+| `npm run test:e2e` | Pruebas en navegador (Playwright)              |
 
 ### 4. Publicar en GitHub Pages
 

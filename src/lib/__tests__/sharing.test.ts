@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { captureInvite, clearInvite, inviteUrl, memoryForSharedList, readInvite, withOwnCategories } from '../sharing'
 import { detectAndroidApp, inAndroidApp, widgetIntentUrl } from '../widgetLink'
-import { applyListChange, applyMemberChange } from '../../hooks/useShoppingLists'
+import { applyListChange, applyMemberChange } from '../listRows'
 import type { RealtimePayload } from '../../hooks/useSyncedCollection'
 import type { Category, Item, ShoppingList } from '../../types'
 

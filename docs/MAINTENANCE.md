@@ -13,6 +13,11 @@ Detalles internos de ListiApp. Volver al [README](../README.md) · Notas por ver
 - `src/hooks/useRoute.ts`: navegación sobre el hash de la URL, para que el botón "atrás" del teléfono funcione dentro de la app.
 - `src/index.css`: sistema de diseño (colores, tipografía, botones, campos) en claro y oscuro.
 
+## Pruebas
+
+- `npm test`: lógica de `src/lib/`, migraciones (PGlite) y hooks de datos. Los hooks usan el Supabase en memoria de `src/lib/__tests__/helpers/fakeSupabase.ts`; si usan un método nuevo del cliente, hay que agregarlo ahí.
+- `npm run test:e2e`: Playwright (`e2e/`) sobre la compilación real, con service worker y CSP, en `dist-e2e/`. `e2e/fakeSupabase.ts` responde a todas las peticiones: nunca toca la base real ni necesita `.env`. La primera vez: `npx playwright install chromium`.
+
 ## Claves de Supabase
 
 - El frontend usa una clave **publishable** (`sb_publishable_…`) o la antigua **anon**. Nunca una clave `secret` o `service_role`: Vite incluye en el bundle las variables `VITE_*` usadas en el frontend. La configuración rechaza claves administrativas al desarrollar o compilar.
@@ -68,7 +73,7 @@ Las imágenes de [`docs/screenshots/`](screenshots/) se tomaron del servidor de 
 
 `android/` contiene una Trusted Web Activity: abre la web publicada a pantalla completa con el navegador del teléfono, así que comparte su sesión, funciona sin conexión y recibe las versiones nuevas sin reinstalar. Solo hay que publicar otro APK si cambia algo dentro de `android/`. Incluye el widget, que una PWA no puede ofrecer.
 
-- **Relación con el sitio:** Android exige `https://alexperez7.github.io/.well-known/assetlinks.json`, que vive en el repositorio `AlexPerez7.github.io` (con un archivo `.nojekyll`, o GitHub Pages omite la carpeta). Sin él la app funciona, pero muestra la barra del navegador y los enlaces de invitación no se abren en ella. El workflow muestra el contenido exacto en su resumen.
+- **Relación con el sitio:** Android exige `https://alexperez7.github.io/.well-known/assetlinks.json`, que vive en el repositorio `AlexPerez7.github.io` (`public/.well-known/`; se publica con Astro y GitHub Actions, así que no necesita `.nojekyll`). Sin él la app funciona, pero muestra la barra del navegador y los enlaces de invitación no se abren en ella. El workflow muestra el contenido exacto en su resumen.
 - **Widget:** no inicia sesión. Ajustes → «Widget» crea un código con `create_widget_link` y lo entrega con un `intent://` dirigido a la app. El código solo sirve para `widget_lists` (nombres de listas e ítems pendientes, sin precios ni fotos), en la base se guarda su hash y se anula con «Desvincular». Máximo 5 por cuenta.
 - **Actualización del widget:** cada 30 minutos (el mínimo de Android, que puede retrasarlo para ahorrar batería), al vincular y con su botón. Sin conexión muestra la última copia.
 - **Compilar:** JDK 17 o superior y el SDK de Android 36: `cd android && ./gradlew testDebugUnitTest lintDebug assembleRelease`.
@@ -85,4 +90,6 @@ Las imágenes de [`docs/screenshots/`](screenshots/) se tomaron del servidor de 
 2. En GitHub, crea los secretos `ANDROID_KEYSTORE_BASE64` (la salida anterior) y `ANDROID_KEYSTORE_PASSWORD` (la misma contraseña para el almacén y la clave).
 3. En versiones posteriores, sube `versionCode` y `versionName` en `android/app/build.gradle`.
 4. Ejecuta el workflow «App de Android» desde `main`. El botón de descarga usa la última *release* del repositorio: si algún día se publican otras, no las marques como *latest*.
-5. La primera vez, copia el `assetlinks.json` del resumen a `AlexPerez7.github.io`.
+5. `assetlinks.json` ya está publicado. Solo hay que cambiarlo, con el contenido del resumen, si cambia la clave de firma.
+
+**Antes de publicar un APK, ábrelo en un teléfono o emulador.** Las pruebas usan Robolectric, que no detecta todos los errores de arranque: la 1.0.0 las pasó y se cerraba al abrirse. Sin aceleración por hardware, el emulador arranca con `ANDROID_I_WANT_MY_TCG=yes` y `-accel off` (tarda unos minutos); con la imagen `aosp_atd` las capturas salen en negro, pero `adb logcat -b crash` muestra los cierres.

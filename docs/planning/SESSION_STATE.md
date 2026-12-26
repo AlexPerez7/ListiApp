@@ -6,21 +6,21 @@
 
 ## Repositorio
 
-- Rama de trabajo: `claude/keen-cray-drl85y` (1.13.0, publicación autorizada: verificar `main` con Git).
-- Último cambio publicado: verificar HEAD de `main` con Git.
+- Publicado en `main` y en producción: web 1.13.0 (PR #49), APK 1.0.1 (PR #50, release `android-v1.0.1`) y la tanda 5 de pruebas (sin cambios visibles ni versión nueva). Verificar HEAD con Git.
+- Rama de trabajo: `claude/keen-cray-drl85y`.
 - Lista de propuestas con lo hecho marcado: [mejoras.md](../../mejoras.md). Detalle por versión: [CHANGELOG.md](../../CHANGELOG.md).
 
 ## Entregable activo
 
-El usuario pidió hacer todos los puntos abiertos de `mejoras.md`, por tandas y con su OK antes de cada publicación. Tanda 4 y widget terminados; publicación autorizada.
+El usuario pidió hacer todos los puntos abiertos de `mejoras.md`, por tandas y con su OK antes de cada publicación. La tanda 5 está en `main`; el usuario confirmó que el APK 1.0.1 abre a pantalla completa.
 
 | Tanda | Puntos | Estado |
 |---|---|---|
 | 1. Mantenimiento | 3, 18, 28, 29 | Publicada en 1.10.1 |
 | 2. Backend | 8, 9, 16, 17, 25 | Publicada en 1.11.0 (17: falta el panel) |
 | 3. Producto | 13, 15, 19 | Publicada en 1.12.0 (15: solo parcial) |
-| 4. Listas compartidas y app para Android | 12 | Publicación autorizada en 1.13.0 |
-| 5. Pruebas | 11 | **Pendiente** |
+| 4. Listas compartidas y app para Android | 12 | Publicada en 1.13.0; falta probarla en teléfonos |
+| 5. Pruebas | 11 | Fusionada en `main` |
 
 Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin conexión).
 
@@ -30,15 +30,22 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 - Decidido por el usuario: solo el dueño finaliza la compra y queda en su historial; el widget es para Android.
 - Diseño y límites conocidos: [MAINTENANCE.md](../MAINTENANCE.md#listas-compartidas).
-- Probado con PostgreSQL y PostgREST reales y dos cuentas. Sin probar: Realtime entre dos dispositivos y la app con su widget en un teléfono real.
+- Compartir se probó con PostgreSQL y PostgREST locales y dos cuentas.
+- El APK 1.0.0 se cerraba al abrirse en el teléfono del usuario. Corregido en 1.0.1: faltaba declarar `ManageDataLauncherActivity`. Se reprodujo y verificó en un emulador de Android 14; el usuario aún no confirma que abra en su teléfono.
+- `assetlinks.json` publicado en `AlexPerez7.github.io` (carpeta `public/.well-known/`); el servicio Digital Asset Links de Google responde `linked: true`.
+- **Sin probar en teléfonos reales:** pantalla completa sin barra del navegador, widget en la pantalla de inicio, invitación abierta en la app y Realtime entre dos dispositivos.
 
-### Tanda 5: pruebas (11)
+### Decidido: se mantiene la TWA; aviso de APK nuevo
 
-- Pruebas de `useShoppingLists`, `useCategories` y `useProductCatalog`; conviene sacar el mapeo de filas a `src/lib/`.
-- E2E con Playwright: crear lista, agregar, marcar, finalizar y el caso sin conexión. En esta sesión se probó la app en Edge con `playwright-core` e interceptando un Supabase falso (sirve de base).
+- El usuario decidió seguir con la TWA. La notificación «Se está ejecutando en Chrome» es normal.
+- Pendiente de implementar: la app avisa cuando hay un APK más nuevo en los releases de GitHub (solo cambia al modificar la parte nativa).
 
 ## Acciones manuales del usuario
 
+- Con el APK 1.0.1 ya instalado, probar el widget, una invitación y Realtime entre dos dispositivos. Si todo funciona, instalarlo en el teléfono de su mamá (Android), con la cuenta de ella, y enviarle la invitación.
+- Confirmar que tiene respaldados `listiapp.jks` y su contraseña: sin ellos no se puede actualizar la app instalada.
+- Confirmar en Supabase que `list_members` está en la publicación `supabase_realtime` (la columna `tiempo_real` de la consulta de comprobación; las otras cuatro salieron en `true`).
+- Cerrar como falso positivo la alerta de GitGuardian del PR #49 (identificador inventado de una prueba).
 - Panel de Supabase → Authentication: longitud mínima 8, confirmación de correo y, si el plan lo permite, contraseñas filtradas. No usar `supabase config push`.
 - En el teléfono: probar la app sin conexión (modo avión), los accesos directos y «Compartir → ListiApp» (puede requerir reinstalar la PWA).
 - Comprobar que con la CSP (1.10.1) se ven las fotos y sincroniza.
@@ -53,7 +60,6 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 - Comprobar a mano el 200 % de tamaño de letra, los anuncios con lector de pantalla y la pantalla encendida.
 - Las fotos del catálogo siguen con nombre fijo (`catalog/<id>.jpg`).
 - Confirmar si se mantiene la separación README / CHANGELOG / MAINTENANCE.
-- APK (31): el usuario pidió la app para Android; es una TWA con widget (`android/`).
 
 ## Base de datos y herramientas
 
@@ -76,4 +82,4 @@ Antes, en la misma sesión: 1.9.0 (borrar compras y cuenta) y 1.10.0 (modo sin c
 
 ## Siguiente acción
 
-- Publicación de 1.13.0 autorizada el 26-12-2026 (web y APK; migraciones y secretos de firma listos). Falta `assetlinks.json` en `AlexPerez7.github.io` y probar en un teléfono. Después, tanda 5.
+- Implementar el aviso de APK nuevo y pedir el OK antes de publicarlo.

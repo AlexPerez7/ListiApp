@@ -8,10 +8,11 @@ PWA de listas de compras (React 19 + TypeScript + Vite, backend Supabase), local
 npm run dev      # servidor de desarrollo
 npm run lint     # oxlint
 npm test         # Vitest (happy-dom; migraciones sobre PGlite)
+npm run test:e2e # Playwright sobre la compilación, con un Supabase falso
 npm run build    # tsc -b + vite build + scripts/check-public-build.mjs
 ```
 
-Antes de dar un cambio por terminado: `npm run lint && npm test && npm run build`. Es lo mismo que ejecuta CI.
+Antes de dar un cambio por terminado: `npm run lint && npm test && npm run build`. CI ejecuta lo mismo y, además, las E2E.
 
 ## Despliegue
 

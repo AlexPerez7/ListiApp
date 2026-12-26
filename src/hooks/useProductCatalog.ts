@@ -2,25 +2,11 @@ import { supabase } from '../lib/supabaseClient'
 import { DEFAULT_PRODUCT_CATALOG, missingDefaultProducts } from '../lib/productCatalog'
 import { enqueue } from '../lib/outbox'
 import type { ProductCatalogEntry } from '../types'
-import { useSyncedCollection, type RealtimePayload } from './useSyncedCollection'
+import { useSyncedCollection } from './useSyncedCollection'
 import { readAllPages } from '../lib/pagination'
-
-interface DbProductCatalogEntry {
-  id: string
-  name: string
-  icon_key: string
-  image_url: string | null
-}
+import { applyCatalogChange, mapEntry, sortEntries, type DbProductCatalogEntry } from '../lib/catalogRows'
 
 const COLUMNS = 'id, name, icon_key, image_url'
-
-function mapEntry(row: DbProductCatalogEntry): ProductCatalogEntry {
-  return { id: row.id, name: row.name, iconKey: row.icon_key, imageUrl: row.image_url ?? undefined }
-}
-
-function sortEntries(entries: ProductCatalogEntry[]): ProductCatalogEntry[] {
-  return [...entries].sort((a, b) => a.name.localeCompare(b.name, 'es'))
-}
 
 export async function fetchCatalog(): Promise<ProductCatalogEntry[] | null> {
   try {
@@ -47,16 +33,7 @@ async function seedIfEmpty(rows: ProductCatalogEntry[]): Promise<ProductCatalogE
   return sortEntries(((data ?? []) as DbProductCatalogEntry[]).map(mapEntry))
 }
 
-function applyChange(prev: ProductCatalogEntry[], payload: RealtimePayload): ProductCatalogEntry[] {
-  if (payload.eventType === 'DELETE') {
-    return prev.filter((entry) => entry.id !== (payload.old as Partial<DbProductCatalogEntry>).id)
-  }
-  const mapped = mapEntry(payload.new as unknown as DbProductCatalogEntry)
-  const exists = prev.some((entry) => entry.id === mapped.id)
-  return sortEntries(exists ? prev.map((entry) => (entry.id === mapped.id ? mapped : entry)) : [...prev, mapped])
-}
-
-const REALTIME = [{ table: 'product_catalog', byUser: true, apply: applyChange }]
+const REALTIME = [{ table: 'product_catalog', byUser: true, apply: applyCatalogChange }]
 
 export function useProductCatalog(userId: string) {
   const { data: catalog, setData: setCatalog, loading } = useSyncedCollection<ProductCatalogEntry>({

@@ -2,14 +2,11 @@ import { supabase } from '../lib/supabaseClient'
 import { DEFAULT_CATEGORIES } from '../lib/categories'
 import { enqueue } from '../lib/outbox'
 import type { Category } from '../types'
-import { useSyncedCollection, type RealtimePayload } from './useSyncedCollection'
+import { useSyncedCollection } from './useSyncedCollection'
 import { readAllPages } from '../lib/pagination'
+import { applyCategoryChange, byPosition } from '../lib/categoryRows'
 
 const COLUMNS = 'id, name, icon, position'
-
-function byPosition(a: Category, b: Category): number {
-  return a.position - b.position
-}
 
 export async function fetchCategories(userId: string): Promise<Category[] | null> {
   try {
@@ -36,18 +33,7 @@ async function seedIfEmpty(rows: Category[]): Promise<Category[]> {
   return ((data ?? []) as Category[]).sort(byPosition)
 }
 
-function applyChange(prev: Category[], payload: RealtimePayload): Category[] {
-  if (payload.eventType === 'DELETE') {
-    return prev.filter((category) => category.id !== (payload.old as Partial<Category>).id)
-  }
-  const row = payload.new as unknown as Category
-  const mapped: Category = { id: row.id, name: row.name, icon: row.icon, position: row.position }
-  const exists = prev.some((category) => category.id === mapped.id)
-  const next = exists ? prev.map((category) => (category.id === mapped.id ? mapped : category)) : [...prev, mapped]
-  return next.sort(byPosition)
-}
-
-const REALTIME = [{ table: 'categories', byUser: true, apply: applyChange }]
+const REALTIME = [{ table: 'categories', byUser: true, apply: applyCategoryChange }]
 
 export function useCategories(userId: string) {
   const { data: categories, setData: setCategories, loading } = useSyncedCollection<Category>({
