@@ -31,6 +31,26 @@ jobs:
           cache: gradle
       - run: ./gradlew testDebugUnitTest lintDebug assembleRelease
 
+  # Comprueba los secretos de firma antes de publicar, sin compilar ni mostrar su contenido.
+  signing:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar la clave de firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ -n "$KEYSTORE_BASE64" ] || fail "Falta el secreto ANDROID_KEYSTORE_BASE64."
+          [ -n "$ANDROID_KEYSTORE_PASSWORD" ] || fail "Falta el secreto ANDROID_KEYSTORE_PASSWORD."
+          keystore="$RUNNER_TEMP/listiapp.jks"
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$keystore" 2>/dev/null || fail "ANDROID_KEYSTORE_BASE64 está incompleto o mal copiado."
+          info=$(keytool -list -v -keystore "$keystore" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias listiapp 2>/dev/null) \
+            || fail "La clave no abre: revisa que ambos secretos estén copiados completos y sin espacios."
+          echo "::notice::Clave de firma válida. SHA-256: $(sed -n 's/.*SHA256: //p' <<< "$info" | head -1)"
+
   publish:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: check
